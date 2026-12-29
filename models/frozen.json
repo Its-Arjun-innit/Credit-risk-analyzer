@@ -1,0 +1,24 @@
+{
+  "frozen_at": "2026-12-29T14:27:57+00:00",
+  "model_version": "2012-2013-v2",
+  "policy": {
+    "model": "xgb",
+    "cutoff": 0.7941011833223053,
+    "review_lo": 0.7731292719443373,
+    "review_hi": 0.810311760837364
+  },
+  "sha256": {
+    "bundle.joblib": "dbf685b69be7eeb6bec74ec1f2fafd1df06e8728136510afbe72dd0c473e9f0c",
+    "sql/01_load_raw.sql": "8d03c1c4296a37aa188207840faeee9a622f43aba275a2b22e01ea84715bdc4d",
+    "sql/02_clean.sql": "00e9a0f7c60f58316e05d8a5be2c6db2783d178afcd4ebd367daad9ae854bc99",
+    "src/db.py": "d32d786fd3fcb8b694418f1c9c1e7ccedf7c2d33d6b65ad05e10e6bb7846fa83",
+    "src/build_db.py": "42d210df11f3d7c8f38cc064b5a40e9869c06a0955903593020bb924eff18dc2",
+    "src/features.py": "704346f86e5e77da3b45029d5c7d2ae72b8871d7f53ef8d35a8f5f97f459424d",
+    "src/train.py": "62d4fbb0a85678422146502de95b1b5289437e5800bccd4a9bf654d6c6ecb935",
+    "src/evaluate.py": "7e0a3e49dcf562f6194a36739317064a86192647c237ecc4fa5b3dc5ce20758d",
+    "src/profit.py": "9b3e54211b5aa0e0f0c4cf96c97c9ec46d88f4e7570192435446f5c57df9ce8c",
+    "src/decide.py": "0d485103c8d9adc51990d431e1113182bd55c1952f4de1bda8984c29b15a5cc9",
+    "src/final_eval.py": "90f7f442f34e8d0a60d5040d1e634262881ca9176c75e347cb9f41f2eac8959c",
+    "requirements.lock": "3c098c8b0eed79ec8ba4000d7d79439d4dfed2f48303871c0748bf225ecd3d65"
+  }
+}
