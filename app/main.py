@@ -51,7 +51,13 @@ DECISIONS = {
         "Send to a person",
         "Too close to the lender's cutoff to decide by rule, or unlike the loans the model learned from.",
     ),
-    "reject": ("Reject", "The chance of repayment is below the lender's cutoff."),
+    "reject": (
+        "Reject",
+        (
+            "The chance of repayment is below the lender's cutoff. The riskiest loans are turned down "
+            "even when a small profit is expected, because that estimate runs high."
+        ),
+    ),
 }
 LABELS = {
     "loan_amnt": "Loan amount", "annual_inc": "Yearly income", "purpose": "What the loan is for",
@@ -175,7 +181,7 @@ def show(payload, result):
         sign = "-" if result["profit"] < 0 else ""
         profit.metric("Expected profit", f"{sign}\\${abs(result['profit']):,.0f}")
         small("About 13% of the loans behind this demo defaulted. Expected profit covers the whole 3-year loan, "
-              "before the lender's own costs. It is an estimate, and tends to run high on later loans.")  # fmt: skip
+              "before the lender's own costs. The estimate runs high: loans from 2015 earned about 40% less than it said.")  # fmt: skip
         st.markdown("**What raises the risk score most**")
         if result["drivers"]:
             st.markdown(
@@ -188,7 +194,9 @@ def show(payload, result):
         small(f"Checked: \\${payload['loan_amnt']:,} loan, FICO score {payload['fico']}, "
               f"yearly income \\${payload['annual_inc']:,}.")  # fmt: skip
         if payload["fico"] < 660:
-            small("The demo's loans all had FICO scores of 660 or more, so a person should always check this one.")
+            small(
+                "The demo's loans all had FICO scores of 660 or more, so a person should always check this one."
+            )
 
 
 def small(text):

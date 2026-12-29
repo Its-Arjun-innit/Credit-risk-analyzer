@@ -59,7 +59,7 @@ def test_normal_decision(page):
     assert "Yearly income: \\$30,000" in text
     assert "Credit card use: not known" in text
     assert "which the decision is based on" in text
-    assert "demonstration, not lending advice" in text and "tends to run high" in text
+    assert "demonstration, not lending advice" in text and "The estimate runs high" in text
 
 
 def test_unknown_fields_are_sent_as_null(page):
