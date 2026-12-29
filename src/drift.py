@@ -21,7 +21,7 @@ import pandas as pd
 
 from src.db import ROOT
 from src.decide import mean_returns, score
-from src.features import FEATURES, load_block
+from src.features import FEATURES, load_block, read_block
 
 # An empty bin would give ln(0) or a division by zero, so every share counts as at least 0.01%. A bin that is
 # empty on one side adds a finite amount, and a bin that is empty on both sides adds nothing.
@@ -134,7 +134,10 @@ def plot_psi(table, path):
 
 def main(model_path=ROOT / "models" / "bundle.joblib", out=ROOT / "results"):
     bundle = joblib.load(model_path)
-    new = pd.concat([load_block(b) for b in ["val_a", "val_b", "val_c"]], ignore_index=True)
+    blocks = [load_block(b) for b in ["val_a", "val_b", "val_c"]]
+    if (out / "final_2015.json").exists():  # 2015 joins only after the single final run
+        blocks.append(read_block("test", "final_2015"))
+    new = pd.concat(blocks, ignore_index=True)
     table, outcomes = psi_table(load_block("train"), new, bundle), outcome_table(new, bundle)
     out.mkdir(exist_ok=True)
     table.to_csv(out / "drift_psi.csv", index=False, float_format="%.6f")
