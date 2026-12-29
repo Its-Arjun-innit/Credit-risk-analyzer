@@ -91,54 +91,55 @@ def expected_return(p, econ):
     return (1 - p) * g_at_p - p * l_at_p
 
 
-# --- From expected return to a decision ---
+# --- From a score to a decision ---
+# The score is any number where higher is better. The app uses the chance of repayment, 1 - p.
 
 
-def choose_cutoff(er, profit):
-    """Return the ER cutoff with the highest total actual profit when approving ER >= cutoff.
+def choose_cutoff(score, profit):
+    """Return the cutoff with the highest total actual profit when approving score >= cutoff.
 
-    Approving everyone returns the lowest ER. Approving nobody earns exactly 0 and returns infinity.
+    Approving everyone returns the lowest score. Approving nobody earns exactly 0 and returns infinity.
     If two cutoffs earn the same, the higher one wins: fewer loans for the same money is less risk.
     """
-    er, profit = _numbers(er=er, profit=profit)
+    score, profit = _numbers(score=score, profit=profit)
 
-    # One row per distinct ER, so tied loans move together. Running total from the best ER downwards.
-    profit_at_er = pd.Series(profit).groupby(er).sum().sort_index(ascending=False)
+    # One row per distinct score, so tied loans move together. Running total from the best score downwards.
+    profit_at_score = pd.Series(profit).groupby(score).sum().sort_index(ascending=False)
     # Rounded to cents, so floating-point dust cannot decide a tie.
-    total_profit = profit_at_er.cumsum().round(2)
+    total_profit = profit_at_score.cumsum().round(2)
 
     if total_profit.max() <= 0:
         return float("inf")
-    return float(total_profit.idxmax())  # idxmax takes the first maximum, which is the highest ER
+    return float(total_profit.idxmax())  # idxmax takes the first maximum, which is the highest score
 
 
-def review_limits(er, cutoff, share=0.10):
-    """Return (lo, hi), both inclusive: the ER range of the `share` of loans ranked nearest the cutoff.
+def review_limits(score, cutoff, share=0.10):
+    """Return (lo, hi), both inclusive: the score range of the `share` of loans ranked nearest the cutoff.
 
     If the cutoff is close to either end, the window slides inwards so that it still covers `share`.
     Loans tied with a limit are reviewed too, so heavy ties can push the count above `share`.
     """
-    (er,) = _numbers(er=er)
+    (score,) = _numbers(score=score)
     if np.isnan(cutoff):
         raise ValueError("cutoff is missing")
-    n_review = round(share * len(er))
-    if not 1 <= n_review <= len(er):
-        raise ValueError(f"share={share} of {len(er)} loans is not a usable review band")
+    n_review = round(share * len(score))
+    if not 1 <= n_review <= len(score):
+        raise ValueError(f"share={share} of {len(score)} loans is not a usable review band")
 
-    ranked = np.sort(er)
+    ranked = np.sort(score)
     at_cutoff = np.searchsorted(ranked, cutoff)  # number of loans below the cutoff
     start = at_cutoff - n_review // 2  # half the window below the cutoff, half above
-    start = min(max(start, 0), len(er) - n_review)
+    start = min(max(start, 0), len(score) - n_review)
     return float(ranked[start]), float(ranked[start + n_review - 1])
 
 
-def decide(er, cutoff, lo, hi):
+def decide(score, cutoff, lo, hi):
     """Label each loan. Review is checked first because the band straddles the cutoff."""
-    (er,) = _numbers(er=er)
+    (score,) = _numbers(score=score)
     if np.isnan([cutoff, lo, hi]).any() or lo > hi:
         raise ValueError(f"bad limits: cutoff={cutoff}, lo={lo}, hi={hi}")
-    in_review = (er >= lo) & (er <= hi)
-    return np.where(in_review, "review", np.where(er >= cutoff, "approve", "reject"))
+    in_review = (score >= lo) & (score <= hi)
+    return np.where(in_review, "review", np.where(score >= cutoff, "approve", "reject"))
 
 
 # --- Rules to compare: each gives every loan a weight from 0 to 1, and the weights sum to K ---
@@ -224,6 +225,8 @@ def compare(weights, profit, funded, reference="xgb"):
     `diff` is reference minus rule, so a positive number means the reference earned more.
     `diff_low` and `diff_high` are its 95% interval. An interval that includes 0 shows no clear winner.
     `profit_per_100` is NaN for a rule that funds nothing, because no dollars were lent.
+    `diff_per_100`, with its own interval, is the fairer comparison: at equal loan counts, a rule can raise
+    total profit just by picking bigger loans.
     """
     profit, funded = _numbers(profit=profit, funded=funded)
     if reference not in weights:
@@ -233,6 +236,14 @@ def compare(weights, profit, funded, reference="xgb"):
         raise ValueError("need at least two loans for an interval")
     if (funded <= 0).any():
         raise ValueError("funded must be positive")
+
+    def per_100(w):
+        """Profit per $100, and how much each loan pushes it up or down (the usual linear approximation)."""
+        lent = (w * funded).sum()
+        if lent <= 0:
+            return np.nan, np.full(n, np.nan)
+        rate = (w * profit).sum() / lent
+        return 100 * rate, 100 * w * (profit - rate * funded) / lent
 
     rows = {}
     for name, w in weights.items():
@@ -247,11 +258,17 @@ def compare(weights, profit, funded, reference="xgb"):
         d = (w_ref - w) * profit
         # The standard error of a sum of n values is sqrt(n) * sd. ddof=1 is the usual sample sd.
         margin = 1.96 * np.sqrt(n) * d.std(ddof=1)
+
+        (rate_ref, push_ref), (rate, push) = per_100(w_ref), per_100(w)
+        margin_100 = 1.96 * np.sqrt(n) * (push_ref - push).std(ddof=1)
         rows[name] = {
             "loans": w.sum(),
             "profit": rule_profit,
             "funded": rule_funded,
-            "profit_per_100": 100 * rule_profit / rule_funded if rule_funded > 0 else np.nan,
+            "profit_per_100": rate,
+            "diff_per_100": rate_ref - rate,
+            "diff_per_100_low": rate_ref - rate - margin_100,
+            "diff_per_100_high": rate_ref - rate + margin_100,
             "diff": d.sum(),
             "diff_low": d.sum() - margin,
             "diff_high": d.sum() + margin,

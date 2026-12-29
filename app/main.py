@@ -46,12 +46,12 @@ EXAMPLES = {
 }  # fmt: skip
 
 DECISIONS = {
-    "approve": ("Approve", "The expected return on this loan is above the lender's cutoff."),
+    "approve": ("Approve", "The chance of repayment is above the lender's cutoff."),
     "review": (
         "Send to a person",
-        "The expected return is too close to the lender's cutoff to decide by rule.",
+        "Too close to the lender's cutoff to decide by rule, or unlike the loans the model learned from.",
     ),
-    "reject": ("Reject", "The expected return on this loan is below the lender's cutoff."),
+    "reject": ("Reject", "The chance of repayment is below the lender's cutoff."),
 }
 LABELS = {
     "loan_amnt": "Loan amount", "annual_inc": "Yearly income", "purpose": "What the loan is for",
@@ -183,12 +183,12 @@ def show(payload, result):
             )
         else:
             st.markdown("Nothing here raises it above the model's average.")
-        small("These raise the estimated chance of default. They are not the reasons for the decision, "
-              "which depends on expected return.")  # fmt: skip
+        small("These raise the estimated chance of default, which the decision is based on. "
+              "They describe patterns in past loans, not causes.")  # fmt: skip
         small(f"Checked: \\${payload['loan_amnt']:,} loan, FICO score {payload['fico']}, "
               f"yearly income \\${payload['annual_inc']:,}.")  # fmt: skip
         if payload["fico"] < 660:
-            small("The demo's loans all had FICO scores of 660 or more, so treat this result as a guess.")
+            small("The demo's loans all had FICO scores of 660 or more, so a person should always check this one.")
 
 
 def small(text):

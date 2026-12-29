@@ -197,12 +197,18 @@ def test_compare_by_hand():
     table = compare({"xgb": [1, 0, 1, 0], "grade": [1, 1, 0, 0]}, profit, funded)
 
     # xgb: profit 10 + 30 = 40 on 400 funded = 10 per $100.
-    assert table.loc["xgb"].tolist() == pytest.approx([2, 40, 400, 10, 0, 0, 0])
+    assert table.loc["xgb"].tolist() == pytest.approx([2, 40, 400, 10, 0, 0, 0, 0, 0, 0])
     # grade: profit 10 - 20 = -10 on 300 funded = -3.33333333 per $100.
     # d = (1-1)*10, (0-1)*-20, (1-0)*30, (0-0)*40 = 0, 20, 30, 0. Sum 50, mean 12.5.
     # Squared deviations 156.25 + 56.25 + 306.25 + 156.25 = 675. 675 / 3 = 225, so sd = 15.
     # Margin = 1.96 * sqrt(4) * 15 = 58.8. Interval 50 - 58.8 = -8.8 to 50 + 58.8 = 108.8.
-    assert table.loc["grade"].tolist() == pytest.approx([2, -10, 300, -3.33333333, 50, -8.8, 108.8])
+    # Per $100: 10 - -3.33333333 = 13.33333333. Each loan's push is 100 * w * (profit - rate * funded) / lent.
+    # xgb: 10 - 0.1*100 = 0 and 30 - 0.1*300 = 0, so no push at all.
+    # grade: 100 * (10 + 3.33333333) / 300 = 4.44444444 and 100 * (-20 + 6.66666667) / 300 = -4.44444444.
+    # Squares 19.75308642 * 2 = 39.50617284. Over 3 = 13.16872428, so sd = 3.62887369.
+    # Margin = 1.96 * 2 * 3.62887369 = 14.22518486.
+    expected = [2, -10, 300, -3.33333333, 13.33333333, -0.89185153, 27.55851819, 50, -8.8, 108.8]
+    assert table.loc["grade"].tolist() == pytest.approx(expected)
 
 
 def test_drop_review_makes_review_loans_earn_zero():

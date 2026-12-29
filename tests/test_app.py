@@ -58,7 +58,7 @@ def test_normal_decision(page):
     assert "Size of the loan: 38% of yearly income" in text
     assert "Yearly income: \\$30,000" in text
     assert "Credit card use: not known" in text
-    assert "not the reasons for the decision" in text
+    assert "which the decision is based on" in text
     assert "demonstration, not lending advice" in text and "tends to run high" in text
 
 

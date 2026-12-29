@@ -32,9 +32,9 @@ def bundle(loans):
     for name, M in fitted["models"].items():
         oof = fitted["oof"][name]
         M["economics"] = fit_economics(oof["p"], oof["default_flag"], oof["actual_profit"], oof["funded_amnt"])
-    er = score(fitted["models"]["xgb"], loans["val_c"])["er"]
-    cutoff = float(er.median())
-    lo, hi = review_limits(er, cutoff)
+    repay = 1 - score(fitted["models"]["xgb"], loans["val_c"])["p"]
+    cutoff = float(repay.median())
+    lo, hi = review_limits(repay, cutoff)
     policy = {"model": "xgb", "cutoff": cutoff, "review_lo": lo, "review_hi": hi}
     return {"model_version": "synthetic-v1", "features": FEATURES, "models": fitted["models"], "policy": policy}
 

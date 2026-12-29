@@ -13,10 +13,10 @@ from src.db import ROOT
 from src.features import load_block
 from src.train import predict_pd
 
-MODEL_VERSION = "2012-2013-v1"
+MODEL_VERSION = "2012-2013-v2"
 HEADLINE_SHARE = 0.70  # fixed in the spec before any profit was computed
-APPROVE_SHARE = 0.85  # beyond this, loans earn far less in all three 2014 blocks: see src/approval_rate.py
-APP_CUTOFF = "app cutoff: 85% of loans"
+APPROVE_SHARE = 0.85  # a judgement, backed by src/approval_rate.py: the last 15% of loans earn the least
+APP_CUTOFF = "app cutoff"  # on new loans the share above it is whatever it turns out to be
 
 
 def score(M, df):
@@ -25,14 +25,29 @@ def score(M, df):
     return pd.DataFrame({"p": p, "er": profit.expected_return(p, M["economics"])}, index=df.index)
 
 
+def unfamiliar(df):
+    """Loans unlike those the model learned from. A person should look at them, whatever the score.
+
+    In training FICO was 662 or more and dti under 40. dti and inquiries were never blank, and revol_util was
+    blank on only 97 loans.
+    """
+    blank = df[["dti", "inq_last_6mths", "revol_util", "annual_inc"]].isna().any(axis=1)
+    return blank | (df["fico_mid"].astype(float) < 660) | (df["dti"].astype(float) > 40)
+
+
 def decide_loans(bundle, df):
-    """The rule in use: p, er, expected_profit in dollars, and approve / review / reject."""
+    """The rule in use: p, er, expected_profit in dollars, and approve / review / reject.
+
+    The decision ranks loans by the chance of repayment, 1 - p. The cutoff was chosen on profit. Expected return
+    is only reported: built from five bands, it dips near p = 0.06, which sent very safe loans to review.
+    """
     policy = bundle["policy"]
     result = score(bundle["models"][policy["model"]], df)
     result["expected_profit"] = result["er"] * df["loan_amnt"].astype(float)
     result["decision"] = profit.decide(
-        result["er"], policy["cutoff"], policy["review_lo"], policy["review_hi"]
+        1 - result["p"], policy["cutoff"], policy["review_lo"], policy["review_hi"]
     )
+    result.loc[unfamiliar(df), "decision"] = "review"
     return result
 
 
@@ -46,10 +61,10 @@ def make_bundle(candidate, val_c):
         )
         models[name] = {**M, "economics": economics}
 
-    er = score(models["xgb"], val_c)["er"]
-    # The ER of the last loan inside the approved share. Later applicants are held to this same value.
-    cutoff = float(er.sort_values(ascending=False).iloc[round(APPROVE_SHARE * len(er)) - 1])
-    lo, hi = profit.review_limits(er, cutoff)
+    repay = 1 - score(models["xgb"], val_c)["p"]
+    # The chance of repayment of the last loan inside the approved share. Later applicants are held to this same value.
+    cutoff = float(repay.sort_values(ascending=False).iloc[round(APPROVE_SHARE * len(repay)) - 1])
+    lo, hi = profit.review_limits(repay, cutoff)
     return {
         "model_version": MODEL_VERSION,
         "features": candidate["features"],
@@ -63,7 +78,9 @@ def make_bundle(candidate, val_c):
 
 def rule_weights(bundle, df, k):
     """The share of each loan that each rule funds when all of them fund K loans."""
-    weights = {n: profit.weights_top_k(score(M, df)["er"], df["id"], k) for n, M in bundle["models"].items()}
+    weights = {
+        name: profit.weights_top_k(1 - score(M, df)["p"], df["id"], k) for name, M in bundle["models"].items()
+    }
     weights["grade"] = profit.weights_grade(df["grade"], k)
     weights["random"] = profit.weights_random(len(df), k)
     return weights
@@ -74,7 +91,7 @@ def profit_tables(bundle, df):
     decided = decide_loans(bundle, df)
     k_values = {
         "headline: 70% of loans": HEADLINE_SHARE * len(df),
-        APP_CUTOFF: (decided["er"] >= bundle["policy"]["cutoff"]).sum(),
+        APP_CUTOFF: (1 - decided["p"] >= bundle["policy"]["cutoff"]).sum(),
     }
     tables = []
     for comparison, k in k_values.items():
@@ -86,6 +103,7 @@ def profit_tables(bundle, df):
             )
             table.insert(0, "comparison", comparison)
             table.insert(1, "reviewed_loans", reviewed)
+            table.insert(3, "share_of_loans", table["loans"] / len(df))
             tables.append(table)
     return pd.concat(tables, ignore_index=True)
 
@@ -180,7 +198,7 @@ def main(models=ROOT / "models", results=ROOT / "results"):
     decided = decide_loans(bundle, val_c)
     print({name: M["economics"] for name, M in bundle["models"].items()})
     print(bundle["policy"])
-    print(f"at or above the cutoff: {np.mean(decided['er'] >= bundle['policy']['cutoff']):.4f}")
+    print(f"at or above the cutoff: {np.mean(1 - decided['p'] >= bundle['policy']['cutoff']):.4f}")
     print(decided["decision"].value_counts(normalize=True).round(4).to_dict())
     print(tables.drop(columns="note").round(2).to_string(index=False))
     print(returns.round(4).to_string(index=False))

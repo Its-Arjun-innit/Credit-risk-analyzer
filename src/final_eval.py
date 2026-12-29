@@ -20,9 +20,17 @@ import joblib
 
 from src import build_db
 from src.db import ROOT, connect
-from src.decide import HEADLINE_SHARE, mean_returns, profit_tables, rule_weights, score
+from src.decide import (
+    HEADLINE_SHARE,
+    decide_loans,
+    mean_returns,
+    profit_tables,
+    rule_weights,
+    score,
+    unfamiliar,
+)
 from src.evaluate import score_table
-from src.features import read_block
+from src.features import FEATURES, read_block
 
 BUNDLE = ROOT / "models" / "bundle.joblib"
 FROZEN = ROOT / "models" / "frozen.json"
@@ -31,6 +39,7 @@ HOLDOUT = ROOT / "data" / "holdout" / "loans_2015.csv"
 CODE = [
     "sql/01_load_raw.sql", "sql/02_clean.sql", "src/db.py", "src/build_db.py", "src/features.py",
     "src/train.py", "src/evaluate.py", "src/profit.py", "src/decide.py", "src/final_eval.py",
+    "requirements.lock",
 ]  # fmt: skip
 PERIOD = {"first_day": "2015-01-01", "last_day": "2015-12-31"}
 STARTED = (
@@ -109,6 +118,9 @@ def evaluate_loans(bundle, loans_csv, schema):
             f"SELECT to_char(issue_month, 'YYYY-MM'), loan_status, n FROM {schema}.loans_dropped ORDER BY 1, 2"
         ).fetchall()
 
+    odd = unfamiliar(loans)
+    decisions = decide_loans(bundle, loans)["decision"].value_counts(normalize=True)
+
     # The same loans plus the unresolved ones, counted as defaults that never pay another dollar.
     build_db.build(loans_csv, f"{schema}_worst", **PERIOD, unresolved_as_default=1)
     worst = read_block("test", f"{schema}_worst")
@@ -116,6 +128,12 @@ def evaluate_loans(bundle, loans_csv, schema):
     return {
         "model_version": bundle["model_version"],
         "policy": bundle["policy"],
+        "loans_csv_sha256": hashlib.sha256(loans_csv.read_bytes()).hexdigest(),
+        "decision_shares": {name: float(share) for name, share in decisions.items()},
+        "unlike_training": {
+            "loans": int(odd.sum()),
+            "blank": {c: int(n) for c, n in loans[FEATURES].isna().sum().items() if n},
+        },
         "headline": measure(bundle, loans),
         "difference_by_issue_month": differences_by_month(bundle, loans),
         "unresolved": {
@@ -123,6 +141,7 @@ def evaluate_loans(bundle, loans_csv, schema):
             "by_month_and_status": [{"month": m, "status": s, "loans": n} for m, s, n in unresolved],
         },
         "all_unresolved_as_default": measure(bundle, worst),
+        "without_loans_unlike_training": measure(bundle, loans[~odd]),
     }
 
 

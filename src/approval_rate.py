@@ -30,8 +30,8 @@ def dollar_years():
 
 
 def slices(df, n=20):
-    """Split loans, best expected return first, into n equal slices. What did each slice earn?"""
-    ranked = df.sort_values("er", ascending=False, kind="stable")
+    """Split loans, safest first, into n equal slices. What did each slice earn?"""
+    ranked = df.sort_values("p", kind="stable")
     group = ranked.groupby(np.arange(len(ranked)) * n // len(ranked))
     return pd.DataFrame({
         "approve_up_to": (np.arange(n) + 1) / n,
@@ -42,8 +42,8 @@ def slices(df, n=20):
 
 def best_share(df, cost):
     """The share of loans approved by the cutoff that earns most after funding cost."""
-    cutoff = profit.choose_cutoff(df["er"], df["actual_profit"] - cost * df["dollar_years"])
-    return float((df["er"] >= cutoff).mean())
+    cutoff = profit.choose_cutoff(1 - df["p"], df["actual_profit"] - cost * df["dollar_years"])
+    return float((1 - df["p"] >= cutoff).mean())
 
 
 def main():
@@ -51,7 +51,7 @@ def main():
     years, by_slice, by_cost = dollar_years(), [], []
     for block in ["val_a", "val_b", "val_c"]:
         df = load_block(block)
-        df["er"] = score(model, df)["er"]
+        df["p"] = score(model, df)["p"]
         df = df.merge(years, on="id", validate="one_to_one")
         by_slice.append(slices(df).assign(block=block))
         by_cost += [{"block": block, "funding_cost": c, "best_share": best_share(df, c)} for c in COSTS]

@@ -75,9 +75,9 @@ M = {"pipeline": fitted sklearn Pipeline, "calibrator": {"a": float, "b": float}
 
 - `fit_economics(p, default_flag, profit, funded) -> {"p_mid", "g", "l"}` (lists, 5 bands)
 - `expected_return(p, econ) -> ndarray`
-- `choose_cutoff(er, profit) -> float`
-- `review_limits(er, cutoff, share=0.10) -> (lo, hi)`
-- `decide(er, cutoff, lo, hi) -> array of "approve" | "review" | "reject"`
+- `choose_cutoff(score, profit) -> float`, where a higher score is better
+- `review_limits(score, cutoff, share=0.10) -> (lo, hi)`
+- `decide(score, cutoff, lo, hi) -> array of "approve" | "review" | "reject"`
 - `weights_top_k(score, ids, k)`, `weights_grade(grade, k)`, `weights_random(n, k)`
 - `compare(weights: dict, profit, funded, reference="xgb") -> DataFrame`
 
@@ -89,15 +89,24 @@ M = {"pipeline": fitted sklearn Pipeline, "calibrator": {"a": float, "b": float}
 - A band with under 200 defaults uses the all-train `g` and `l`.
 - Interpolate `g` and `l` linearly between `p_mid` values, constant beyond the ends.
 - `ER = (1-p)*g(p) - p*l(p)`. `expected_profit = ER * loan_amnt`.
-- Cutoff: the ER value that approves the best 85% of `val_c` loans. Set by the owner's request to find the best ratio, before any 2015 outcome was read. The profit-maximising cutoff approved 99.6%, because it treats money as free. In all three 2014 blocks, profit per $100 drops after the 85% mark, and 86% was also the best share on `val_c` at a 5% yearly funding cost (`src/approval_rate.py`).
-- Review: the 10% of `val_c` loans nearest the cutoff by ER rank, stored as ER limits.
+- **Ranking: by the chance of repayment, `1 - p`.** ER is reported, not used to rank.
+- Cutoff: the chance of repayment that approves the best 85% of `val_c` loans.
+- Review: the 10% of `val_c` loans nearest the cutoff, stored as limits. Loans unlike the training data also go to review: FICO under 660, `dti` over 40, or a blank `dti`, `inq_last_6mths`, `revol_util` or `annual_inc`.
+
+### Changes made after seeing 2014 results, before any 2015 loan was read
+
+1. **85% approval instead of the profit-maximising cutoff.** That cutoff approved 99.6%, because it treats money as free. The owner asked for the best ratio. 85% is a judgement: profit per $100 falls towards the riskiest loans in every 2014 block and is lowest in the last 5%. With a 5% yearly funding cost the best share was 99.6%, 95.2% and 86.3% in the three blocks (`src/approval_rate.py`).
+2. **Ranking by `1 - p` instead of ER.** ER is built from five bands and dips near p = 0.058. That sent 2,493 safe `val_c` loans to review, and made a better FICO score able to worsen a decision. At 70%, ranking by p earned $1.80M, $2.17M and $2.48M more in the three blocks. Part of that is larger loans: per $100 it gained only on `val_c` (8.11 to 8.29) and barely moved on the others.
+3. **Profit per $100 leads the comparison.** At a fixed number of loans, total profit rewards picking large ones. Choosing the largest 70% of `val_c` earns more in total ($47.8M) than any rule here.
+
+The 2014 figures therefore flatter the final rule. Only 2015 tests it. One published 2015 figure, a default rate near 14.9%, was seen during research and not used.
 
 ## Benchmark comparison
 
-- **Headline: K = 70% of N.** Second table: K = number XGBoost approves at the app's cutoff, 85% of `val_c` (this K was chosen on XGBoost's own results, so it favours XGBoost).
+- **Headline: profit per $100 at K = 70% of N.** Second table: K = number of loans above the app's cutoff (85% of `val_c`; on 2015 it is whatever share clears the frozen cutoff). That cutoff was chosen on XGBoost's own results, so it favours XGBoost.
 - `val_c` profit is in-sample for the cutoff. Label it so.
-- Weights sum to K. `xgb` and `lr`: top K by own ER, ties broken by a hash of the id. Grade: A to G, the marginal grade shares the remaining places equally. Random: K/N each.
-- Report profit, dollars funded, profit per $100 funded, and the difference from the reference with a 95% interval: `d_i = (w_ref_i - w_i) * profit_i`, `sum(d) +/- 1.96 * sqrt(N) * sd(d)`.
+- Weights sum to K. `xgb` and `lr`: top K by own `1 - p`, ties broken by a hash of the id. Grade: A to G, the marginal grade shares the remaining places equally. Random: K/N each.
+- Report profit, dollars funded, profit per $100 funded, and the difference from the reference with a 95% interval: `d_i = (w_ref_i - w_i) * profit_i`, `sum(d) +/- 1.96 * sqrt(N) * sd(d)`. The gap per $100 uses the linear approximation of a ratio. Both treat loans as independent, so they are too narrow if whole months go well or badly together.
 - Headline assumes reviewers follow the cutoff. Second figure: review loans earn zero, which is pessimistic for the rule that owns the band.
 - Report mean predicted and actual return per block. `expected_profit` is a ranking estimate, not an unbiased dollar forecast.
 
@@ -107,6 +116,8 @@ M = {"pipeline": fitted sklearn Pipeline, "calibrator": {"a": float, "b": float}
 - Freeze first: `models/frozen.json` records SHA-256 of the bundle, cutoff and limits, and is committed before the run.
 - The run refuses to start if the hash differs or `results/final_2015.json` exists. That file is created before any 2015 row is read.
 - Unresolved 2015 loans: drop them from the headline, report the count by month, and repeat profit and ROC-AUC with all of them counted as defaults.
+- Loans unlike training (blank or out of range) stay in the headline. Their number is reported, and every table is repeated without them.
+- A crash before any metric is written may be fixed and rerun, and is reported with the result. After a metric is seen, there is no rerun.
 - `data/` is in `.gitignore` and `.dockerignore`.
 
 ## Frozen bundle and decision (`src/decide.py`)

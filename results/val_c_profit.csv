@@ -1,17 +1,17 @@
-comparison,reviewed_loans,rule,loans,profit,funded,profit_per_100,diff,diff_low,diff_high,note
-headline: 70% of loans,follow the cutoff,xgb,40174.0000,40805475.6776,502866175.0000,8.1146,0.0000,0.0000,0.0000,in-sample: the cutoff was chosen on these loans
-headline: 70% of loans,follow the cutoff,lr,40174.0000,39359708.3752,498834450.0000,7.8903,1445767.3024,738586.6973,2152947.9074,in-sample: the cutoff was chosen on these loans
-headline: 70% of loans,follow the cutoff,grade,40174.0000,41345079.2314,513191458.7800,8.0565,-539603.5538,-1461452.9399,382245.8323,in-sample: the cutoff was chosen on these loans
-headline: 70% of loans,follow the cutoff,random,40174.0000,38017649.0096,500877365.3099,7.5902,2787826.6680,2040541.7014,3535111.6346,in-sample: the cutoff was chosen on these loans
-headline: 70% of loans,earn zero,xgb,40174.0000,40805475.6776,502866175.0000,8.1146,0.0000,0.0000,0.0000,in-sample: the cutoff was chosen on these loans
-headline: 70% of loans,earn zero,lr,40174.0000,39359708.3752,498834450.0000,7.8903,1445767.3024,738586.6973,2152947.9074,in-sample: the cutoff was chosen on these loans
-headline: 70% of loans,earn zero,grade,40174.0000,41345079.2314,513191458.7800,8.0565,-539603.5538,-1461452.9399,382245.8323,in-sample: the cutoff was chosen on these loans
-headline: 70% of loans,earn zero,random,40174.0000,38017649.0096,500877365.3099,7.5902,2787826.6680,2040541.7014,3535111.6346,in-sample: the cutoff was chosen on these loans
-app cutoff: 85% of loans,follow the cutoff,xgb,48782.0000,49969742.6178,617751300.0000,8.0890,0.0000,0.0000,0.0000,in-sample: the cutoff was chosen on these loans
-app cutoff: 85% of loans,follow the cutoff,lr,48782.0000,48723617.1367,617726050.0000,7.8876,1246125.4811,696534.5725,1795716.3897,in-sample: the cutoff was chosen on these loans
-app cutoff: 85% of loans,follow the cutoff,grade,48782.0000,48804919.5310,612614816.4265,7.9667,1164823.0868,384296.2033,1945349.9702,in-sample: the cutoff was chosen on these loans
-app cutoff: 85% of loans,follow the cutoff,random,48782.0000,46163612.1368,608199323.8051,7.5902,3806130.4809,3143673.4649,4468587.4969,in-sample: the cutoff was chosen on these loans
-app cutoff: 85% of loans,earn zero,xgb,45912.0000,46740479.6077,578336475.0000,8.0819,0.0000,0.0000,0.0000,in-sample: the cutoff was chosen on these loans
-app cutoff: 85% of loans,earn zero,lr,48782.0000,48723617.1367,617726050.0000,7.8876,-1983137.5289,-2576471.9645,-1389803.0934,in-sample: the cutoff was chosen on these loans
-app cutoff: 85% of loans,earn zero,grade,48782.0000,48804919.5310,612614816.4265,7.9667,-2064439.9233,-2871081.5300,-1257798.3165,in-sample: the cutoff was chosen on these loans
-app cutoff: 85% of loans,earn zero,random,48782.0000,46163612.1368,608199323.8051,7.5902,576867.4709,-134469.9522,1288204.8940,in-sample: the cutoff was chosen on these loans
+comparison,reviewed_loans,rule,share_of_loans,loans,profit,funded,profit_per_100,diff_per_100,diff_per_100_low,diff_per_100_high,diff,diff_low,diff_high,note
+headline: 70% of loans,follow the cutoff,xgb,0.7000,40174.0000,43288124.2733,522100475.0000,8.2911,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000,in-sample: the cutoff was chosen on these loans
+headline: 70% of loans,follow the cutoff,lr,0.7000,40174.0000,43029016.5741,524852825.0000,8.1983,0.0928,-0.0163,0.2020,259107.6992,-330293.0860,848508.4845,in-sample: the cutoff was chosen on these loans
+headline: 70% of loans,follow the cutoff,grade,0.7000,40174.0000,41345079.2314,513191458.7800,8.0565,0.2347,0.0848,0.3846,1943045.0419,1129765.0528,2756325.0310,in-sample: the cutoff was chosen on these loans
+headline: 70% of loans,follow the cutoff,random,0.7000,40174.0000,38017649.0096,500877365.3099,7.5902,0.7009,0.5516,0.8503,5270475.2637,4480770.9692,6060179.5582,in-sample: the cutoff was chosen on these loans
+headline: 70% of loans,earn zero,xgb,0.6996,40151.0000,43275980.5922,521918925.0000,8.2917,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000,in-sample: the cutoff was chosen on these loans
+headline: 70% of loans,earn zero,lr,0.7000,40174.0000,43029016.5741,524852825.0000,8.1983,0.0934,-0.0158,0.2026,246964.0181,-342662.9875,836591.0237,in-sample: the cutoff was chosen on these loans
+headline: 70% of loans,earn zero,grade,0.7000,40174.0000,41345079.2314,513191458.7800,8.0565,0.2352,0.0854,0.3851,1930901.3608,1117653.5730,2744149.1486,in-sample: the cutoff was chosen on these loans
+headline: 70% of loans,earn zero,random,0.7000,40174.0000,38017649.0096,500877365.3099,7.5902,0.7015,0.5521,0.8509,5258331.5826,4468542.4663,6048120.6989,in-sample: the cutoff was chosen on these loans
+app cutoff,follow the cutoff,xgb,0.8500,48782.0000,50112833.4271,619361375.0000,8.0910,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000,in-sample: the cutoff was chosen on these loans
+app cutoff,follow the cutoff,lr,0.8500,48782.0000,49361828.8181,621629200.0000,7.9407,0.1503,0.0683,0.2323,751004.6090,239128.8691,1262880.3489,in-sample: the cutoff was chosen on these loans
+app cutoff,follow the cutoff,grade,0.8500,48782.0000,48804919.5310,612614816.4265,7.9667,0.1244,0.0026,0.2462,1307913.8961,539203.5217,2076624.2706,in-sample: the cutoff was chosen on these loans
+app cutoff,follow the cutoff,random,0.8500,48782.0000,46163612.1368,608199323.8051,7.5902,0.5008,0.3926,0.6091,3949221.2903,3280363.5365,4618079.0441,in-sample: the cutoff was chosen on these loans
+app cutoff,earn zero,xgb,0.7996,45889.0000,47846157.0442,587444300.0000,8.1448,0.0000,0.0000,0.0000,0.0000,0.0000,0.0000,in-sample: the cutoff was chosen on these loans
+app cutoff,earn zero,lr,0.8500,48782.0000,49361828.8181,621629200.0000,7.9407,0.2041,0.1147,0.2935,-1515671.7739,-2067402.8131,-963940.7348,in-sample: the cutoff was chosen on these loans
+app cutoff,earn zero,grade,0.8500,48782.0000,48804919.5310,612614816.4265,7.9667,0.1781,0.0496,0.3067,-958762.4868,-1742179.1317,-175345.8418,in-sample: the cutoff was chosen on these loans
+app cutoff,earn zero,random,0.8500,48782.0000,46163612.1368,608199323.8051,7.5902,0.5546,0.4326,0.6766,1682544.9074,943904.9552,2421184.8596,in-sample: the cutoff was chosen on these loans

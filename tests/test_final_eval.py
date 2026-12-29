@@ -9,7 +9,7 @@ import pytest
 
 from src import build_db, final_eval
 from src.db import connect
-from src.decide import make_bundle, profit_tables
+from src.decide import make_bundle, profit_tables, unfamiliar
 from src.features import BLOCKS, load_block, read_block
 from tests.make_sample import make
 from tests.test_model import quick_fit
@@ -79,6 +79,12 @@ def test_run_completes_once_and_leaves_the_normal_tables_alone(world, paths):
     assert headline["loans"] == len(val_c)
     expected = profit_tables(bundle, val_c)
     pd.testing.assert_frame_equal(pd.DataFrame(headline["profit"]), expected, check_dtype=False)
+
+    odd = unfamiliar(val_c)
+    assert result["unlike_training"]["loans"] == odd.sum() > 0
+    assert result["unlike_training"]["blank"]["revol_util"] == val_c["revol_util"].isna().sum()
+    assert result["without_loans_unlike_training"]["loans"] == (~odd).sum()
+    assert sum(result["decision_shares"].values()) == pytest.approx(1)
 
     gap = expected.set_index(["comparison", "reviewed_loans", "rule"])["diff"]
     months = pd.DataFrame(result["difference_by_issue_month"])
