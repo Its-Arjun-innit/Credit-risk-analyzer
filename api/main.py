@@ -13,7 +13,7 @@ import joblib
 import pandas as pd
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, RedirectResponse
 from pydantic import BaseModel, ConfigDict, Field, FiniteFloat
 
 from src.db import ROOT
@@ -111,6 +111,11 @@ async def invalid_request(request, error):
     # The default reply repeats the input. That echoes applicant data, and crashes when the input is NaN.
     detail = [{"loc": e["loc"], "msg": e["msg"], "type": e["type"]} for e in error.errors()]
     return JSONResponse({"detail": detail}, status_code=422)
+
+
+@app.get("/", include_in_schema=False)
+def home():
+    return RedirectResponse("/docs")
 
 
 @app.get("/health")

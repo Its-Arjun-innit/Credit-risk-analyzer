@@ -82,7 +82,7 @@ py -3.12 -m venv .venv
 Leave that running. Open a second window in the same folder:
 
 ```powershell
-.venv\Scripts\python.exe -m streamlit run app/main.py
+.venv\Scripts\python.exe -m streamlit run app/main.py --server.address localhost
 ```
 
 On Mac or Linux, use `python3.12 -m venv .venv` and `.venv/bin/python` instead.
