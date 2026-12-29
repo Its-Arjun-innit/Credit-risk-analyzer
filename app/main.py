@@ -67,6 +67,10 @@ LABELS = {
 }  # fmt: skip
 
 
+# The public API. Set API_URL to use another one, such as http://127.0.0.1:8000 for a local copy.
+LIVE_API = "https://credit-risk-analyzer-seven.vercel.app"
+
+
 class ApiError(Exception):
     """A message that is safe and useful to show."""
 
@@ -74,9 +78,7 @@ class ApiError(Exception):
 def ask_api(payload):
     try:
         # A free host puts the API to sleep, and waking it can take a while.
-        r = requests.post(
-            os.environ.get("API_URL", "http://127.0.0.1:8000") + "/predict", json=payload, timeout=60
-        )
+        r = requests.post(os.environ.get("API_URL", LIVE_API) + "/predict", json=payload, timeout=60)
     except requests.Timeout:
         raise ApiError("The scoring service took too long to answer. Please try again.") from None
     except requests.RequestException:

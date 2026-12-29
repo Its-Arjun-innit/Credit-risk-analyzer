@@ -2,6 +2,8 @@
 
 This project estimates the chance that a loan will not be repaid, then recommends approve, reject or manual review. It was built on 306,462 LendingClub loans from 2012 to 2014 and tested once on 283,026 loans from 2015.
 
+**Try it: [credit-risk-analyzer-loan.streamlit.app](https://credit-risk-analyzer-loan.streamlit.app/).** Press an example button to see a decision. If the page is asleep, wake it and wait a minute.
+
 It is a learning project. **Do not use it for real lending.**
 
 ## Results on 2015 loans
@@ -67,7 +69,12 @@ flowchart TD
 
 ## Try it
 
-There is no live link. The API and the page run on your computer. They need the model file, which is in this repo. They do not need the dataset or a database.
+Both parts are online, on free plans:
+
+- The page: [credit-risk-analyzer-loan.streamlit.app](https://credit-risk-analyzer-loan.streamlit.app/), on Streamlit Community Cloud
+- The API: [credit-risk-analyzer-seven.vercel.app](https://credit-risk-analyzer-seven.vercel.app/docs), on Vercel, with a filled-in request to try
+
+You can also run both on your computer. They need the model file, which is in this repo. They do not need the dataset or a database.
 
 ### With Python 3.12
 
@@ -82,10 +89,11 @@ py -3.12 -m venv .venv
 Leave that running. Open a second window in the same folder:
 
 ```powershell
+$env:API_URL = "http://127.0.0.1:8000"
 .venv\Scripts\python.exe -m streamlit run app/main.py --server.address localhost
 ```
 
-On Mac or Linux, use `python3.12 -m venv .venv` and `.venv/bin/python` instead.
+On Mac or Linux, use `python3.12 -m venv .venv` and `.venv/bin/python` instead, and `export API_URL=http://127.0.0.1:8000`. Without `API_URL`, the page uses the online API.
 
 - The page: http://localhost:8501. Press an example button to see a decision.
 - The API, with a filled-in request to try: http://localhost:8000/docs
@@ -118,7 +126,7 @@ gives this answer (numbers rounded):
  "model_version": "2012-2013-v2"}
 ```
 
-To put it on a server, follow [docs/deploy-aws.md](docs/deploy-aws.md).
+[docs/deploy-free.md](docs/deploy-free.md) explains how it is hosted for free. [docs/deploy-aws.md](docs/deploy-aws.md) is an untested guide to running the containers on a paid server instead.
 
 ## Key decisions
 
@@ -212,4 +220,4 @@ The 2015 test is not part of a rebuild. `src.final_eval` stops if a 2015 result 
 | `results/` | Every figure quoted here, as CSV, JSON or charts |
 | `dashboard/` | Summary data and a build guide for a Power BI page |
 | `tests/` | The tests, which use invented loans |
-| `docs/` | [Spec](docs/SPEC.md), [decisions](docs/decisions.md), [SQL findings](docs/sql_findings.md), [AWS guide](docs/deploy-aws.md) |
+| `docs/` | [Spec](docs/SPEC.md), [decisions](docs/decisions.md), [SQL findings](docs/sql_findings.md), [free hosting](docs/deploy-free.md), [AWS guide](docs/deploy-aws.md) |

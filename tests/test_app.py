@@ -49,7 +49,7 @@ def test_normal_decision(page):
     text = click(at, "Check this application")
 
     ((url, sent),) = page.sent
-    assert url == "http://127.0.0.1:8000/predict"
+    assert url == "https://credit-risk-analyzer-seven.vercel.app/predict"  # the hosted page has no settings
     assert sent["credit_history_months"] == 162  # asked in years
     Application(**sent)  # raises if the page and the API disagree on a name, type or limit
 

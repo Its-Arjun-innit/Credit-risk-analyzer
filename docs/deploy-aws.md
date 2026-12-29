@@ -1,10 +1,12 @@
 # Put the demo on AWS, step by step
 
+**The live demo does not use AWS.** It runs on [free hosting](deploy-free.md). This guide is an alternative that nobody has tried yet.
+
 This guide puts the API and the demo page on one small server from Amazon Lightsail. You need no AWS experience. The database is not used.
 
 **It costs money.** The server is about $12 a month before tax, billed by the hour. **Stopping it does not stop the bill. Only deleting it does.** Step 10 shows how.
 
-AWS prices and buttons change. Prices were checked on 29 December 2026, and the links are at the end. The steps come from AWS, GitHub and Docker documentation and from the files in this repo. Nobody has run them from start to end yet, so expect small differences.
+AWS prices and buttons change. Prices were checked on 29 December 2026, and the links are at the end. The steps come from AWS, GitHub and Docker documentation and from the files in this repo. Expect small differences.
 
 ## Before you start
 
