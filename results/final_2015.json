@@ -1,0 +1,1103 @@
+{
+  "status": "complete",
+  "started_at": "2026-12-29T14:28:22+00:00",
+  "finished_at": "2026-12-29T14:29:48+00:00",
+  "sha256": {
+    "bundle.joblib": "dbf685b69be7eeb6bec74ec1f2fafd1df06e8728136510afbe72dd0c473e9f0c",
+    "sql/01_load_raw.sql": "8d03c1c4296a37aa188207840faeee9a622f43aba275a2b22e01ea84715bdc4d",
+    "sql/02_clean.sql": "00e9a0f7c60f58316e05d8a5be2c6db2783d178afcd4ebd367daad9ae854bc99",
+    "src/db.py": "d32d786fd3fcb8b694418f1c9c1e7ccedf7c2d33d6b65ad05e10e6bb7846fa83",
+    "src/build_db.py": "42d210df11f3d7c8f38cc064b5a40e9869c06a0955903593020bb924eff18dc2",
+    "src/features.py": "704346f86e5e77da3b45029d5c7d2ae72b8871d7f53ef8d35a8f5f97f459424d",
+    "src/train.py": "62d4fbb0a85678422146502de95b1b5289437e5800bccd4a9bf654d6c6ecb935",
+    "src/evaluate.py": "7e0a3e49dcf562f6194a36739317064a86192647c237ecc4fa5b3dc5ce20758d",
+    "src/profit.py": "9b3e54211b5aa0e0f0c4cf96c97c9ec46d88f4e7570192435446f5c57df9ce8c",
+    "src/decide.py": "0d485103c8d9adc51990d431e1113182bd55c1952f4de1bda8984c29b15a5cc9",
+    "src/final_eval.py": "90f7f442f34e8d0a60d5040d1e634262881ca9176c75e347cb9f41f2eac8959c",
+    "requirements.lock": "3c098c8b0eed79ec8ba4000d7d79439d4dfed2f48303871c0748bf225ecd3d65"
+  },
+  "model_version": "2012-2013-v2",
+  "policy": {
+    "model": "xgb",
+    "cutoff": 0.7941011833223053,
+    "review_lo": 0.7731292719443373,
+    "review_hi": 0.810311760837364
+  },
+  "loans_csv_sha256": "26de997c63a4e56f329bd649b3758190c98f2c9d2976d8ac90633c7597cfc175",
+  "decision_shares": {
+    "approve": 0.8121939327128956,
+    "review": 0.0964752354907323,
+    "reject": 0.09133083179637207
+  },
+  "unlike_training": {
+    "loans": 162,
+    "blank": {
+      "dti": 3,
+      "emp_length_yrs": 18960,
+      "revol_util": 126,
+      "loan_to_income": 2
+    }
+  },
+  "headline": {
+    "loans": 283026,
+    "default_rate": 0.14886264866125373,
+    "ranking": [
+      {
+        "model": "xgb",
+        "roc_auc": 0.6577149346,
+        "pr_auc": 0.2370534079,
+        "ks": 0.2275586711,
+        "brier": 0.1220480461
+      },
+      {
+        "model": "lr",
+        "roc_auc": 0.6532366505,
+        "pr_auc": 0.2342157439,
+        "ks": 0.2195915788,
+        "brier": 0.1224025772
+      },
+      {
+        "model": "grade",
+        "roc_auc": 0.6675305339,
+        "pr_auc": 0.2307957146,
+        "ks": null,
+        "brier": null
+      }
+    ],
+    "profit": [
+      {
+        "comparison": "headline: 70% of loans",
+        "reviewed_loans": "follow the cutoff",
+        "rule": "xgb",
+        "share_of_loans": 0.6999992934,
+        "loans": 198118.0,
+        "profit": 187785622.3234346,
+        "funded": 2642382450.0,
+        "profit_per_100": 7.1066783812,
+        "diff_per_100": 0.0,
+        "diff_per_100_low": 0.0,
+        "diff_per_100_high": 0.0,
+        "diff": 0.0,
+        "diff_low": 0.0,
+        "diff_high": 0.0
+      },
+      {
+        "comparison": "headline: 70% of loans",
+        "reviewed_loans": "follow the cutoff",
+        "rule": "lr",
+        "share_of_loans": 0.6999992934,
+        "loans": 198118.0,
+        "profit": 187382870.76503706,
+        "funded": 2658889550.0,
+        "profit_per_100": 7.0474108548,
+        "diff_per_100": 0.0592675264,
+        "diff_per_100_low": 0.0092749991,
+        "diff_per_100_high": 0.1092600537,
+        "diff": 402751.5583975272,
+        "diff_low": -954597.8120987547,
+        "diff_high": 1760100.9288938092
+      },
+      {
+        "comparison": "headline: 70% of loans",
+        "reviewed_loans": "follow the cutoff",
+        "rule": "grade",
+        "share_of_loans": 0.6999992934,
+        "loans": 198118.0,
+        "profit": 179986649.1612522,
+        "funded": 2594550445.661173,
+        "profit_per_100": 6.9371034763,
+        "diff_per_100": 0.1695749049,
+        "diff_per_100_low": 0.1007682621,
+        "diff_per_100_high": 0.2383815476,
+        "diff": 7798973.162182399,
+        "diff_low": 5943221.939020684,
+        "diff_high": 9654724.385344114
+      },
+      {
+        "comparison": "headline: 70% of loans",
+        "reviewed_loans": "follow the cutoff",
+        "rule": "random",
+        "share_of_loans": 0.6999992934,
+        "loans": 198118.0,
+        "profit": 161188439.77224714,
+        "funded": 2537007998.8919744,
+        "profit_per_100": 6.3534856746,
+        "diff_per_100": 0.7531927067,
+        "diff_per_100_low": 0.6844460217,
+        "diff_per_100_high": 0.8219393916,
+        "diff": 26597182.551187493,
+        "diff_low": 24777951.36276058,
+        "diff_high": 28416413.739614405
+      },
+      {
+        "comparison": "headline: 70% of loans",
+        "reviewed_loans": "earn zero",
+        "rule": "xgb",
+        "share_of_loans": 0.6996954343,
+        "loans": 198032.0,
+        "profit": 187717629.615867,
+        "funded": 2641364200.0,
+        "profit_per_100": 7.1068438656,
+        "diff_per_100": 0.0,
+        "diff_per_100_low": 0.0,
+        "diff_per_100_high": 0.0,
+        "diff": 0.0,
+        "diff_low": 0.0,
+        "diff_high": 0.0
+      },
+      {
+        "comparison": "headline: 70% of loans",
+        "reviewed_loans": "earn zero",
+        "rule": "lr",
+        "share_of_loans": 0.6999992934,
+        "loans": 198118.0,
+        "profit": 187382870.76503706,
+        "funded": 2658889550.0,
+        "profit_per_100": 7.0474108548,
+        "diff_per_100": 0.0594330108,
+        "diff_per_100_low": 0.0094262878,
+        "diff_per_100_high": 0.1094397337,
+        "diff": 334758.8508299067,
+        "diff_low": -1023082.9774326873,
+        "diff_high": 1692600.6790925008
+      },
+      {
+        "comparison": "headline: 70% of loans",
+        "reviewed_loans": "earn zero",
+        "rule": "grade",
+        "share_of_loans": 0.6999992934,
+        "loans": 198118.0,
+        "profit": 179986649.1612522,
+        "funded": 2594550445.661173,
+        "profit_per_100": 6.9371034763,
+        "diff_per_100": 0.1697403893,
+        "diff_per_100_low": 0.1009540956,
+        "diff_per_100_high": 0.2385266829,
+        "diff": 7730980.454614777,
+        "diff_low": 5876135.103482563,
+        "diff_high": 9585825.805746991
+      },
+      {
+        "comparison": "headline: 70% of loans",
+        "reviewed_loans": "earn zero",
+        "rule": "random",
+        "share_of_loans": 0.6999992934,
+        "loans": 198118.0,
+        "profit": 161188439.77224714,
+        "funded": 2537007998.8919744,
+        "profit_per_100": 6.3534856746,
+        "diff_per_100": 0.753358191,
+        "diff_per_100_low": 0.6845692851,
+        "diff_per_100_high": 0.822147097,
+        "diff": 26529189.843619876,
+        "diff_low": 24709295.880961306,
+        "diff_high": 28349083.806278445
+      },
+      {
+        "comparison": "app cutoff",
+        "reviewed_loans": "follow the cutoff",
+        "rule": "xgb",
+        "share_of_loans": 0.8608820391,
+        "loans": 243652.0,
+        "profit": 216465401.54913265,
+        "funded": 3172873825.0,
+        "profit_per_100": 6.8223766052,
+        "diff_per_100": 0.0,
+        "diff_per_100_low": 0.0,
+        "diff_per_100_high": 0.0,
+        "diff": 0.0,
+        "diff_low": 0.0,
+        "diff_high": 0.0
+      },
+      {
+        "comparison": "app cutoff",
+        "reviewed_loans": "follow the cutoff",
+        "rule": "lr",
+        "share_of_loans": 0.8608820391,
+        "loans": 243652.0,
+        "profit": 214623365.68978402,
+        "funded": 3182830025.0,
+        "profit_per_100": 6.7431614005,
+        "diff_per_100": 0.0792152047,
+        "diff_per_100_low": 0.0435802107,
+        "diff_per_100_high": 0.1148501986,
+        "diff": 1842035.8593486291,
+        "diff_low": 702206.7449736267,
+        "diff_high": 2981864.9737236314
+      },
+      {
+        "comparison": "app cutoff",
+        "reviewed_loans": "follow the cutoff",
+        "rule": "grade",
+        "share_of_loans": 0.8608820391,
+        "loans": 243652.0,
+        "profit": 213110242.07063708,
+        "funded": 3137898928.3918257,
+        "profit_per_100": 6.7914947847,
+        "diff_per_100": 0.0308818205,
+        "diff_per_100_low": -0.0269062675,
+        "diff_per_100_high": 0.0886699085,
+        "diff": 3355159.4784955904,
+        "diff_low": 1516058.7405307302,
+        "diff_high": 5194260.216460451
+      },
+      {
+        "comparison": "app cutoff",
+        "reviewed_loans": "follow the cutoff",
+        "rule": "random",
+        "share_of_loans": 0.8608820391,
+        "loans": 243652.0,
+        "profit": 198234818.27692366,
+        "funded": 3120095463.0373178,
+        "profit_per_100": 6.3534856746,
+        "diff_per_100": 0.4688909306,
+        "diff_per_100_low": 0.4220799631,
+        "diff_per_100_high": 0.5157018982,
+        "diff": 18230583.272209022,
+        "diff_low": 16754773.935404865,
+        "diff_high": 19706392.60901318
+      },
+      {
+        "comparison": "app cutoff",
+        "reviewed_loans": "earn zero",
+        "rule": "xgb",
+        "share_of_loans": 0.8121939327,
+        "loans": 229872.0,
+        "profit": 207920850.06788957,
+        "funded": 3013764625.0,
+        "profit_per_100": 6.8990407659,
+        "diff_per_100": 0.0,
+        "diff_per_100_low": 0.0,
+        "diff_per_100_high": 0.0,
+        "diff": 0.0,
+        "diff_low": 0.0,
+        "diff_high": 0.0
+      },
+      {
+        "comparison": "app cutoff",
+        "reviewed_loans": "earn zero",
+        "rule": "lr",
+        "share_of_loans": 0.8608820391,
+        "loans": 243652.0,
+        "profit": 214623365.68978402,
+        "funded": 3182830025.0,
+        "profit_per_100": 6.7431614005,
+        "diff_per_100": 0.1558793654,
+        "diff_per_100_low": 0.1153458004,
+        "diff_per_100_high": 0.1964129304,
+        "diff": -6702515.621894425,
+        "diff_low": -7978826.943690051,
+        "diff_high": -5426204.300098798
+      },
+      {
+        "comparison": "app cutoff",
+        "reviewed_loans": "earn zero",
+        "rule": "grade",
+        "share_of_loans": 0.8608820391,
+        "loans": 243652.0,
+        "profit": 213110242.07063708,
+        "funded": 3137898928.3918257,
+        "profit_per_100": 6.7914947847,
+        "diff_per_100": 0.1075459812,
+        "diff_per_100_low": 0.0471189127,
+        "diff_per_100_high": 0.1679730497,
+        "diff": -5189392.002747463,
+        "diff_low": -7050353.160120589,
+        "diff_high": -3328430.8453743374
+      },
+      {
+        "comparison": "app cutoff",
+        "reviewed_loans": "earn zero",
+        "rule": "random",
+        "share_of_loans": 0.8608820391,
+        "loans": 243652.0,
+        "profit": 198234818.27692366,
+        "funded": 3120095463.0373178,
+        "profit_per_100": 6.3534856746,
+        "diff_per_100": 0.5455550914,
+        "diff_per_100_low": 0.4914587888,
+        "diff_per_100_high": 0.5996513939,
+        "diff": 9686031.79096597,
+        "diff_low": 8019298.86530838,
+        "diff_high": 11352764.716623561
+      }
+    ],
+    "returns": {
+      "xgb": {
+        "loans": 283026,
+        "predicted_return": 0.10441713757281025,
+        "actual_return": 0.06353485674568049
+      },
+      "lr": {
+        "loans": 283026,
+        "predicted_return": 0.10460905761696136,
+        "actual_return": 0.06353485674568049
+      }
+    }
+  },
+  "difference_by_issue_month": [
+    {
+      "month": "2015-01",
+      "loans": 23631,
+      "xgb_minus_lr": 62868.3061106428,
+      "xgb_minus_grade": 781283.1139296123,
+      "xgb_minus_random": 1354425.399718991
+    },
+    {
+      "month": "2015-02",
+      "loans": 16023,
+      "xgb_minus_lr": 173453.3954084439,
+      "xgb_minus_grade": 893347.4080245988,
+      "xgb_minus_random": 1366708.212902347
+    },
+    {
+      "month": "2015-03",
+      "loans": 16914,
+      "xgb_minus_lr": 80696.0763998498,
+      "xgb_minus_grade": 684944.9764468014,
+      "xgb_minus_random": 1507965.5766917705
+    },
+    {
+      "month": "2015-04",
+      "loans": 23619,
+      "xgb_minus_lr": 271240.9609103811,
+      "xgb_minus_grade": 1011983.8769086639,
+      "xgb_minus_random": 1598459.6872035884
+    },
+    {
+      "month": "2015-05",
+      "loans": 21539,
+      "xgb_minus_lr": -101860.3292125893,
+      "xgb_minus_grade": 382810.3899402902,
+      "xgb_minus_random": 1625494.5579317147
+    },
+    {
+      "month": "2015-06",
+      "loans": 19064,
+      "xgb_minus_lr": 87459.099075217,
+      "xgb_minus_grade": 390212.8931963889,
+      "xgb_minus_random": 1918874.765328459
+    },
+    {
+      "month": "2015-07",
+      "loans": 30864,
+      "xgb_minus_lr": -129870.9974467149,
+      "xgb_minus_grade": 1368822.3687305942,
+      "xgb_minus_random": 2432029.761944701
+    },
+    {
+      "month": "2015-08",
+      "loans": 23938,
+      "xgb_minus_lr": 10777.155423519,
+      "xgb_minus_grade": 890917.2099129239,
+      "xgb_minus_random": 2763161.256296818
+    },
+    {
+      "month": "2015-09",
+      "loans": 18765,
+      "xgb_minus_lr": -135162.4108727924,
+      "xgb_minus_grade": 813453.971097806,
+      "xgb_minus_random": 1973260.494870242
+    },
+    {
+      "month": "2015-10",
+      "loans": 33186,
+      "xgb_minus_lr": -163969.0466956793,
+      "xgb_minus_grade": 501568.7566213015,
+      "xgb_minus_random": 3806890.9515940933
+    },
+    {
+      "month": "2015-11",
+      "loans": 25242,
+      "xgb_minus_lr": -14044.510243306,
+      "xgb_minus_grade": 6618.3415419902,
+      "xgb_minus_random": 2917182.96810271
+    },
+    {
+      "month": "2015-12",
+      "loans": 30241,
+      "xgb_minus_lr": 261163.8595405557,
+      "xgb_minus_grade": 73009.8558314269,
+      "xgb_minus_random": 3332728.918602058
+    }
+  ],
+  "unresolved": {
+    "loans": 147,
+    "by_month_and_status": [
+      {
+        "month": "2015-01",
+        "status": "Current",
+        "loans": 1
+      },
+      {
+        "month": "2015-07",
+        "status": "Current",
+        "loans": 2
+      },
+      {
+        "month": "2015-08",
+        "status": "Late (31-120 days)",
+        "loans": 1
+      },
+      {
+        "month": "2015-09",
+        "status": "Current",
+        "loans": 1
+      },
+      {
+        "month": "2015-09",
+        "status": "Late (31-120 days)",
+        "loans": 1
+      },
+      {
+        "month": "2015-10",
+        "status": "Current",
+        "loans": 8
+      },
+      {
+        "month": "2015-10",
+        "status": "In Grace Period",
+        "loans": 1
+      },
+      {
+        "month": "2015-10",
+        "status": "Late (16-30 days)",
+        "loans": 3
+      },
+      {
+        "month": "2015-10",
+        "status": "Late (31-120 days)",
+        "loans": 4
+      },
+      {
+        "month": "2015-11",
+        "status": "Current",
+        "loans": 16
+      },
+      {
+        "month": "2015-11",
+        "status": "In Grace Period",
+        "loans": 1
+      },
+      {
+        "month": "2015-11",
+        "status": "Late (16-30 days)",
+        "loans": 2
+      },
+      {
+        "month": "2015-11",
+        "status": "Late (31-120 days)",
+        "loans": 8
+      },
+      {
+        "month": "2015-12",
+        "status": "Current",
+        "loans": 44
+      },
+      {
+        "month": "2015-12",
+        "status": "In Grace Period",
+        "loans": 7
+      },
+      {
+        "month": "2015-12",
+        "status": "Late (31-120 days)",
+        "loans": 47
+      }
+    ]
+  },
+  "all_unresolved_as_default": {
+    "loans": 283173,
+    "default_rate": 0.1493044887754129,
+    "ranking": [
+      {
+        "model": "xgb",
+        "roc_auc": 0.6576655643,
+        "pr_auc": 0.2376382577,
+        "ks": 0.2274463693,
+        "brier": 0.1223527891
+      },
+      {
+        "model": "lr",
+        "roc_auc": 0.6531469244,
+        "pr_auc": 0.2347553684,
+        "ks": 0.2194188459,
+        "brier": 0.1227121661
+      },
+      {
+        "model": "grade",
+        "roc_auc": 0.6673700059,
+        "pr_auc": 0.2313498416,
+        "ks": null,
+        "brier": null
+      }
+    ],
+    "profit": [
+      {
+        "comparison": "headline: 70% of loans",
+        "reviewed_loans": "follow the cutoff",
+        "rule": "xgb",
+        "share_of_loans": 0.6999996469,
+        "loans": 198221.0,
+        "profit": 187985533.39010423,
+        "funded": 2643858775.0,
+        "profit_per_100": 7.1102713643,
+        "diff_per_100": 0.0,
+        "diff_per_100_low": 0.0,
+        "diff_per_100_high": 0.0,
+        "diff": 0.0,
+        "diff_low": 0.0,
+        "diff_high": 0.0
+      },
+      {
+        "comparison": "headline: 70% of loans",
+        "reviewed_loans": "follow the cutoff",
+        "rule": "lr",
+        "share_of_loans": 0.6999996469,
+        "loans": 198221.0,
+        "profit": 187603378.26666862,
+        "funded": 2660372075.0,
+        "profit_per_100": 7.0517721949,
+        "diff_per_100": 0.0584991693,
+        "diff_per_100_low": 0.0085467694,
+        "diff_per_100_high": 0.1084515693,
+        "diff": 382155.1234356156,
+        "diff_low": -975170.1786874363,
+        "diff_high": 1739480.4255586674
+      },
+      {
+        "comparison": "headline: 70% of loans",
+        "reviewed_loans": "follow the cutoff",
+        "rule": "grade",
+        "share_of_loans": 0.6999996469,
+        "loans": 198221.0,
+        "profit": 180173484.68386847,
+        "funded": 2595981995.4626436,
+        "profit_per_100": 6.9404751265,
+        "diff_per_100": 0.1697962377,
+        "diff_per_100_low": 0.1010366863,
+        "diff_per_100_high": 0.2385557892,
+        "diff": 7812048.70623577,
+        "diff_low": 5956159.574994019,
+        "diff_high": 9667937.83747752
+      },
+      {
+        "comparison": "headline: 70% of loans",
+        "reviewed_loans": "follow the cutoff",
+        "rule": "random",
+        "share_of_loans": 0.6999996469,
+        "loans": 198221.0,
+        "profit": 161480914.4980697,
+        "funded": 2538521489.3478546,
+        "profit_per_100": 6.361219126,
+        "diff_per_100": 0.7490522383,
+        "diff_per_100_low": 0.6803375242,
+        "diff_per_100_high": 0.8177669523,
+        "diff": 26504618.892034546,
+        "diff_low": 24684865.326294515,
+        "diff_high": 28324372.457774576
+      },
+      {
+        "comparison": "headline: 70% of loans",
+        "reviewed_loans": "earn zero",
+        "rule": "xgb",
+        "share_of_loans": 0.6996959456,
+        "loans": 198135.0,
+        "profit": 187917540.68253663,
+        "funded": 2642840525.0,
+        "profit_per_100": 7.1104381405,
+        "diff_per_100": 0.0,
+        "diff_per_100_low": 0.0,
+        "diff_per_100_high": 0.0,
+        "diff": 0.0,
+        "diff_low": 0.0,
+        "diff_high": 0.0
+      },
+      {
+        "comparison": "headline: 70% of loans",
+        "reviewed_loans": "earn zero",
+        "rule": "lr",
+        "share_of_loans": 0.6999996469,
+        "loans": 198221.0,
+        "profit": 187603378.26666862,
+        "funded": 2660372075.0,
+        "profit_per_100": 7.0517721949,
+        "diff_per_100": 0.0586659456,
+        "diff_per_100_low": 0.0086993614,
+        "diff_per_100_high": 0.1086325298,
+        "diff": 314162.415867995,
+        "diff_low": -1043655.3386277142,
+        "diff_high": 1671980.1703637042
+      },
+      {
+        "comparison": "headline: 70% of loans",
+        "reviewed_loans": "earn zero",
+        "rule": "grade",
+        "share_of_loans": 0.6999996469,
+        "loans": 198221.0,
+        "profit": 180173484.68386847,
+        "funded": 2595981995.4626436,
+        "profit_per_100": 6.9404751265,
+        "diff_per_100": 0.169963014,
+        "diff_per_100_low": 0.1012238095,
+        "diff_per_100_high": 0.2387022185,
+        "diff": 7744055.998668148,
+        "diff_low": 5889072.500673963,
+        "diff_high": 9599039.496662334
+      },
+      {
+        "comparison": "headline: 70% of loans",
+        "reviewed_loans": "earn zero",
+        "rule": "random",
+        "share_of_loans": 0.6999996469,
+        "loans": 198221.0,
+        "profit": 161480914.4980697,
+        "funded": 2538521489.3478546,
+        "profit_per_100": 6.361219126,
+        "diff_per_100": 0.7492190145,
+        "diff_per_100_low": 0.6804621085,
+        "diff_per_100_high": 0.8179759205,
+        "diff": 26436626.18446692,
+        "diff_low": 24616210.087428667,
+        "diff_high": 28257042.281505175
+      },
+      {
+        "comparison": "app cutoff",
+        "reviewed_loans": "follow the cutoff",
+        "rule": "xgb",
+        "share_of_loans": 0.8608341897,
+        "loans": 243765.0,
+        "profit": 216756253.0381045,
+        "funded": 3174555375.0,
+        "profit_per_100": 6.8279247779,
+        "diff_per_100": 0.0,
+        "diff_per_100_low": 0.0,
+        "diff_per_100_high": 0.0,
+        "diff": 0.0,
+        "diff_low": 0.0,
+        "diff_high": 0.0
+      },
+      {
+        "comparison": "app cutoff",
+        "reviewed_loans": "follow the cutoff",
+        "rule": "lr",
+        "share_of_loans": 0.8608341897,
+        "loans": 243765.0,
+        "profit": 214921234.9691136,
+        "funded": 3184555150.0,
+        "profit_per_100": 6.7488620811,
+        "diff_per_100": 0.0790626968,
+        "diff_per_100_low": 0.0434425129,
+        "diff_per_100_high": 0.1146828808,
+        "diff": 1835018.0689908857,
+        "diff_low": 694931.2254031505,
+        "diff_high": 2975104.912578621
+      },
+      {
+        "comparison": "app cutoff",
+        "reviewed_loans": "follow the cutoff",
+        "rule": "grade",
+        "share_of_loans": 0.8608341897,
+        "loans": 243765.0,
+        "profit": 213361037.89496055,
+        "funded": 3139532072.374007,
+        "profit_per_100": 6.7959502555,
+        "diff_per_100": 0.0319745224,
+        "diff_per_100_low": -0.0257922265,
+        "diff_per_100_high": 0.0897412713,
+        "diff": 3395215.143143923,
+        "diff_low": 1555587.6253975483,
+        "diff_high": 5234842.660890298
+      },
+      {
+        "comparison": "app cutoff",
+        "reviewed_loans": "follow the cutoff",
+        "rule": "random",
+        "share_of_loans": 0.8608341897,
+        "loans": 243764.9999999999,
+        "profit": 198583374.73134512,
+        "funded": 3121781702.4981194,
+        "profit_per_100": 6.361219126,
+        "diff_per_100": 0.4667056519,
+        "diff_per_100_low": 0.4199072091,
+        "diff_per_100_high": 0.5135040947,
+        "diff": 18172878.306759372,
+        "diff_low": 16696423.190588407,
+        "diff_high": 19649333.422930337
+      },
+      {
+        "comparison": "app cutoff",
+        "reviewed_loans": "earn zero",
+        "rule": "xgb",
+        "share_of_loans": 0.812136044,
+        "loans": 229975.0,
+        "profit": 208178841.76686144,
+        "funded": 3015299275.0,
+        "profit_per_100": 6.9040855577,
+        "diff_per_100": 0.0,
+        "diff_per_100_low": 0.0,
+        "diff_per_100_high": 0.0,
+        "diff": 0.0,
+        "diff_low": 0.0,
+        "diff_high": 0.0
+      },
+      {
+        "comparison": "app cutoff",
+        "reviewed_loans": "earn zero",
+        "rule": "lr",
+        "share_of_loans": 0.8608341897,
+        "loans": 243765.0,
+        "profit": 214921234.9691136,
+        "funded": 3184555150.0,
+        "profit_per_100": 6.7488620811,
+        "diff_per_100": 0.1552234766,
+        "diff_per_100_low": 0.1147052035,
+        "diff_per_100_high": 0.1957417498,
+        "diff": -6742393.202252168,
+        "diff_low": -8019059.112550095,
+        "diff_high": -5465727.291954242
+      },
+      {
+        "comparison": "app cutoff",
+        "reviewed_loans": "earn zero",
+        "rule": "grade",
+        "share_of_loans": 0.8608341897,
+        "loans": 243765.0,
+        "profit": 213361037.89496055,
+        "funded": 3139532072.374007,
+        "profit_per_100": 6.7959502555,
+        "diff_per_100": 0.1081353022,
+        "diff_per_100_low": 0.0477280034,
+        "diff_per_100_high": 0.168542601,
+        "diff": -5182196.1280991305,
+        "diff_low": -7043766.740065051,
+        "diff_high": -3320625.5161332097
+      },
+      {
+        "comparison": "app cutoff",
+        "reviewed_loans": "earn zero",
+        "rule": "random",
+        "share_of_loans": 0.8608341897,
+        "loans": 243764.9999999999,
+        "profit": 198583374.73134512,
+        "funded": 3121781702.4981194,
+        "profit_per_100": 6.361219126,
+        "diff_per_100": 0.5428664317,
+        "diff_per_100_low": 0.4887853571,
+        "diff_per_100_high": 0.5969475063,
+        "diff": 9595467.035516318,
+        "diff_low": 7928056.514359333,
+        "diff_high": 11262877.556673303
+      }
+    ],
+    "returns": {
+      "xgb": {
+        "loans": 283173,
+        "predicted_return": 0.10441537336635806,
+        "actual_return": 0.06361219126002124
+      },
+      "lr": {
+        "loans": 283173,
+        "predicted_return": 0.10460781825892052,
+        "actual_return": 0.06361219126002124
+      }
+    }
+  },
+  "without_loans_unlike_training": {
+    "loans": 282864,
+    "default_rate": 0.14882416991911307,
+    "ranking": [
+      {
+        "model": "xgb",
+        "roc_auc": 0.6576942511,
+        "pr_auc": 0.2369581881,
+        "ks": 0.2275622093,
+        "brier": 0.1220241435
+      },
+      {
+        "model": "lr",
+        "roc_auc": 0.6532261914,
+        "pr_auc": 0.2342762434,
+        "ks": 0.219574583,
+        "brier": 0.1223605023
+      },
+      {
+        "model": "grade",
+        "roc_auc": 0.6675100457,
+        "pr_auc": 0.2307173223,
+        "ks": null,
+        "brier": null
+      }
+    ],
+    "profit": [
+      {
+        "comparison": "headline: 70% of loans",
+        "reviewed_loans": "follow the cutoff",
+        "rule": "xgb",
+        "share_of_loans": 0.7000007071,
+        "loans": 198005.0,
+        "profit": 187704012.80161238,
+        "funded": 2640998525.0,
+        "profit_per_100": 7.1073122921,
+        "diff_per_100": 0.0,
+        "diff_per_100_low": 0.0,
+        "diff_per_100_high": 0.0,
+        "diff": 0.0,
+        "diff_low": 0.0,
+        "diff_high": 0.0
+      },
+      {
+        "comparison": "headline: 70% of loans",
+        "reviewed_loans": "follow the cutoff",
+        "rule": "lr",
+        "share_of_loans": 0.7000007071,
+        "loans": 198005.0,
+        "profit": 187281228.91343433,
+        "funded": 2657599850.0,
+        "profit_per_100": 7.0470063021,
+        "diff_per_100": 0.06030599,
+        "diff_per_100_low": 0.0102993711,
+        "diff_per_100_high": 0.1103126089,
+        "diff": 422783.8881780744,
+        "diff_low": -934294.2396403175,
+        "diff_high": 1779862.0159964664
+      },
+      {
+        "comparison": "headline: 70% of loans",
+        "reviewed_loans": "follow the cutoff",
+        "rule": "grade",
+        "share_of_loans": 0.7000007071,
+        "loans": 198005.0,
+        "profit": 179887225.1879772,
+        "funded": 2593271828.725811,
+        "profit_per_100": 6.9366899064,
+        "diff_per_100": 0.1706223857,
+        "diff_per_100_low": 0.1018657597,
+        "diff_per_100_high": 0.2393790117,
+        "diff": 7816787.613635162,
+        "diff_low": 5962962.603813186,
+        "diff_high": 9670612.623457137
+      },
+      {
+        "comparison": "headline: 70% of loans",
+        "reviewed_loans": "follow the cutoff",
+        "rule": "random",
+        "share_of_loans": 0.7000007071,
+        "loans": 198005.0,
+        "profit": 161128404.79120862,
+        "funded": 2535777481.3267155,
+        "profit_per_100": 6.3542012648,
+        "diff_per_100": 0.7531110273,
+        "diff_per_100_low": 0.6843355286,
+        "diff_per_100_high": 0.821886526,
+        "diff": 26575608.010403767,
+        "diff_low": 24756606.48467303,
+        "diff_high": 28394609.536134504
+      },
+      {
+        "comparison": "headline: 70% of loans",
+        "reviewed_loans": "earn zero",
+        "rule": "xgb",
+        "share_of_loans": 0.7000007071,
+        "loans": 198005.0,
+        "profit": 187704012.80161238,
+        "funded": 2640998525.0,
+        "profit_per_100": 7.1073122921,
+        "diff_per_100": 0.0,
+        "diff_per_100_low": 0.0,
+        "diff_per_100_high": 0.0,
+        "diff": 0.0,
+        "diff_low": 0.0,
+        "diff_high": 0.0
+      },
+      {
+        "comparison": "headline: 70% of loans",
+        "reviewed_loans": "earn zero",
+        "rule": "lr",
+        "share_of_loans": 0.7000007071,
+        "loans": 198005.0,
+        "profit": 187281228.91343433,
+        "funded": 2657599850.0,
+        "profit_per_100": 7.0470063021,
+        "diff_per_100": 0.06030599,
+        "diff_per_100_low": 0.0102993711,
+        "diff_per_100_high": 0.1103126089,
+        "diff": 422783.8881780744,
+        "diff_low": -934294.2396403175,
+        "diff_high": 1779862.0159964664
+      },
+      {
+        "comparison": "headline: 70% of loans",
+        "reviewed_loans": "earn zero",
+        "rule": "grade",
+        "share_of_loans": 0.7000007071,
+        "loans": 198005.0,
+        "profit": 179887225.1879772,
+        "funded": 2593271828.725811,
+        "profit_per_100": 6.9366899064,
+        "diff_per_100": 0.1706223857,
+        "diff_per_100_low": 0.1018657597,
+        "diff_per_100_high": 0.2393790117,
+        "diff": 7816787.613635162,
+        "diff_low": 5962962.603813186,
+        "diff_high": 9670612.623457137
+      },
+      {
+        "comparison": "headline: 70% of loans",
+        "reviewed_loans": "earn zero",
+        "rule": "random",
+        "share_of_loans": 0.7000007071,
+        "loans": 198005.0,
+        "profit": 161128404.79120862,
+        "funded": 2535777481.3267155,
+        "profit_per_100": 6.3542012648,
+        "diff_per_100": 0.7531110273,
+        "diff_per_100_low": 0.6843355286,
+        "diff_per_100_high": 0.821886526,
+        "diff": 26575608.010403767,
+        "diff_low": 24756606.48467303,
+        "diff_high": 28394609.536134504
+      },
+      {
+        "comparison": "app cutoff",
+        "reviewed_loans": "follow the cutoff",
+        "rule": "xgb",
+        "share_of_loans": 0.8609331693,
+        "loans": 243527.0,
+        "profit": 216386527.10392904,
+        "funded": 3171452425.0,
+        "profit_per_100": 6.8229472843,
+        "diff_per_100": 0.0,
+        "diff_per_100_low": 0.0,
+        "diff_per_100_high": 0.0,
+        "diff": 0.0,
+        "diff_low": 0.0,
+        "diff_high": 0.0
+      },
+      {
+        "comparison": "app cutoff",
+        "reviewed_loans": "follow the cutoff",
+        "rule": "lr",
+        "share_of_loans": 0.8609331693,
+        "loans": 243527.0,
+        "profit": 214559003.5129831,
+        "funded": 3181368175.0,
+        "profit_per_100": 6.7442368098,
+        "diff_per_100": 0.0787104745,
+        "diff_per_100_low": 0.0430727711,
+        "diff_per_100_high": 0.1143481779,
+        "diff": 1827523.5909459088,
+        "diff_low": 688157.4474621788,
+        "diff_high": 2966889.734429639
+      },
+      {
+        "comparison": "app cutoff",
+        "reviewed_loans": "follow the cutoff",
+        "rule": "grade",
+        "share_of_loans": 0.8609331693,
+        "loans": 243527.0,
+        "profit": 213003401.76015306,
+        "funded": 3136506115.217924,
+        "profit_per_100": 6.7911043032,
+        "diff_per_100": 0.0318429811,
+        "diff_per_100_low": -0.025943829,
+        "diff_per_100_high": 0.0896297912,
+        "diff": 3383125.343775944,
+        "diff_low": 1544774.9310104717,
+        "diff_high": 5221475.756541416
+      },
+      {
+        "comparison": "app cutoff",
+        "reviewed_loans": "follow the cutoff",
+        "rule": "random",
+        "share_of_loans": 0.8609331693,
+        "loans": 243526.9999999999,
+        "profit": 198172354.40311432,
+        "funded": 3118761054.9988685,
+        "profit_per_100": 6.3542012648,
+        "diff_per_100": 0.4687460195,
+        "diff_per_100_low": 0.4219264093,
+        "diff_per_100_high": 0.5155656296,
+        "diff": 18214172.70081468,
+        "diff_low": 16738764.152891127,
+        "diff_high": 19689581.24873823
+      },
+      {
+        "comparison": "app cutoff",
+        "reviewed_loans": "earn zero",
+        "rule": "xgb",
+        "share_of_loans": 0.8126590871,
+        "loans": 229872.0,
+        "profit": 207920850.0678896,
+        "funded": 3013764625.0,
+        "profit_per_100": 6.8990407659,
+        "diff_per_100": 0.0,
+        "diff_per_100_low": 0.0,
+        "diff_per_100_high": 0.0,
+        "diff": 0.0,
+        "diff_low": 0.0,
+        "diff_high": 0.0
+      },
+      {
+        "comparison": "app cutoff",
+        "reviewed_loans": "earn zero",
+        "rule": "lr",
+        "share_of_loans": 0.8609331693,
+        "loans": 243527.0,
+        "profit": 214559003.5129831,
+        "funded": 3181368175.0,
+        "profit_per_100": 6.7442368098,
+        "diff_per_100": 0.1548039561,
+        "diff_per_100_low": 0.1143612493,
+        "diff_per_100_high": 0.195246663,
+        "diff": -6638153.445093509,
+        "diff_low": -7911294.588774264,
+        "diff_high": -5365012.301412754
+      },
+      {
+        "comparison": "app cutoff",
+        "reviewed_loans": "earn zero",
+        "rule": "grade",
+        "share_of_loans": 0.8609331693,
+        "loans": 243527.0,
+        "profit": 213003401.76015306,
+        "funded": 3136506115.217924,
+        "profit_per_100": 6.7911043032,
+        "diff_per_100": 0.1079364627,
+        "diff_per_100_low": 0.0475125245,
+        "diff_per_100_high": 0.168360401,
+        "diff": -5082551.692263475,
+        "diff_low": -6943002.087406105,
+        "diff_high": -3222101.297120844
+      },
+      {
+        "comparison": "app cutoff",
+        "reviewed_loans": "earn zero",
+        "rule": "random",
+        "share_of_loans": 0.8609331693,
+        "loans": 243526.9999999999,
+        "profit": 198172354.40311432,
+        "funded": 3118761054.9988685,
+        "profit_per_100": 6.3542012648,
+        "diff_per_100": 0.5448395011,
+        "diff_per_100_low": 0.4907985585,
+        "diff_per_100_high": 0.5988804437,
+        "diff": 9748495.66477526,
+        "diff_low": 8083886.166876242,
+        "diff_high": 11413105.162674278
+      }
+    ],
+    "returns": {
+      "xgb": {
+        "loans": 282864,
+        "predicted_return": 0.10442017592746698,
+        "actual_return": 0.06354201264809183
+      },
+      "lr": {
+        "loans": 282864,
+        "predicted_return": 0.10462585542207789,
+        "actual_return": 0.06354201264809183
+      }
+    }
+  }
+}
