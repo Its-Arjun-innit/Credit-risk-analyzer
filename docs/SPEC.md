@@ -108,3 +108,27 @@ M = {"pipeline": fitted sklearn Pipeline, "calibrator": {"a": float, "b": float}
 - The run refuses to start if the hash differs or `results/final_2015.json` exists. That file is created before any 2015 row is read.
 - Unresolved 2015 loans: drop them from the headline, report the count by month, and repeat profit and ROC-AUC with all of them counted as defaults.
 - `data/` is in `.gitignore` and `.dockerignore`.
+
+## Frozen bundle and decision (`src/decide.py`)
+
+`python -m src.decide` reads `models/candidate.joblib` and `val_c`, and writes `models/bundle.joblib`:
+
+```
+{"model_version": str,                      # e.g. "2012-2013-v1"
+ "features": [...],
+ "models": {"xgb": M, "lr": M},             # M gains "economics": {"p_mid", "g", "l"}
+ "policy": {"model": "xgb", "cutoff": float, "review_lo": float, "review_hi": float}}
+```
+
+- `score(M, df) -> DataFrame` with columns `p` and `er`: the only path from features to an expected return. The API, the 2014 tables and the final run all call it.
+- `decide_loans(bundle, df) -> DataFrame` with `p`, `er`, `expected_profit`, `decision`.
+- Only `bundle.joblib` is committed. `candidate.joblib` is not (it holds one row per training loan).
+
+## API
+
+- `POST /predict` takes `loan_amnt, annual_inc, dti, fico, emp_length_yrs, home_ownership, purpose, inq_last_6mths, revol_util, credit_history_months`. The server computes `loan_to_income` and maps `fico` to `fico_mid`.
+- `dti`, `emp_length_yrs`, `revol_util`, `inq_last_6mths` may be null or omitted.
+- Response: `default_probability, decision, expected_profit, top_reasons, model_version`. `top_reasons` is up to 3 of `{"feature", "value", "effect"}`, risk-raising drivers only, largest first.
+- `GET /health`: `{"status": "ok", "model_version": ...}`.
+- Services: `db` (host port 5434 in Compose, as 5433 is the development database), `api` 8000, `app` 8501 with `API_URL=http://api:8000`.
+- `src/explain.py`: `top_reasons(M, row_df, n=3)` from XGBoost's own SHAP values (`pred_contribs`), with one-hot columns summed back to their feature.
