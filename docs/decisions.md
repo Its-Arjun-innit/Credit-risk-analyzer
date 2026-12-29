@@ -40,9 +40,9 @@ Short reasons for the choices an interviewer is likely to push on. Numbers come 
 
 - Model, cutoffs and code were hashed in `models/frozen.json` and committed before the run. The script refuses a second run or a changed file.
 - **What held up:** ROC-AUC 0.658 on 283,026 loans, the same as on 2014-C. At 70% approval XGBoost earned $7.11 per $100, against $6.94 for LendingClub's grade and $6.35 for random approval. It beat grade in all 12 months.
-- **What didn't:** the grade alone ranks defaults better (ROC-AUC 0.667). XGBoost's lead over logistic regression is small ($0.06 per $100), and its lead in total dollars is not clear. At the app's own cutoff, its lead over grade per $100 is not clear either.
+- **What didn't:** the grade alone ranks defaults better (ROC-AUC 0.668). XGBoost's lead over logistic regression is small ($0.06 per $100), and its lead in total dollars is not clear. At the app's own cutoff, its lead over grade per $100 is not clear either.
 - **Expected return ran far too high:** 10.4% predicted, 6.4% actual. Use it to compare loans, not to forecast money.
-- **PSI missed it.** No input moved past 0.1 in any quarter while returns kept falling. PSI watches inputs, so outcomes need their own check.
+- **PSI missed it.** No input moved past 0.1 in any quarter, while returns fell from 10.3% in early 2014 to 5.8% in late 2015. PSI watches inputs, so outcomes need their own check.
 
 ## Known weak points
 

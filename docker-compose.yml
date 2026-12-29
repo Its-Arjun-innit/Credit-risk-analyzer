@@ -17,13 +17,15 @@ services:
     build:
       context: .
       dockerfile: api/Dockerfile
+    restart: unless-stopped
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"  # this computer only; the page reaches it inside Docker
 
   app:
     build:
       context: .
       dockerfile: app/Dockerfile
+    restart: unless-stopped
     environment:
       API_URL: http://api:8000
     ports:

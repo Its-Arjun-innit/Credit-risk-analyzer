@@ -125,7 +125,7 @@ The 2014 figures therefore flatter the final rule. Only 2015 tests it. One publi
 `python -m src.decide` reads `models/candidate.joblib` and `val_c`, and writes `models/bundle.joblib`:
 
 ```
-{"model_version": str,                      # e.g. "2012-2013-v1"
+{"model_version": str,                      # e.g. "2012-2013-v2"
  "features": [...],
  "models": {"xgb": M, "lr": M},             # M gains "economics": {"p_mid", "g", "l"}
  "policy": {"model": "xgb", "cutoff": float, "review_lo": float, "review_hi": float}}
