@@ -1,6 +1,6 @@
 # Decision notes
 
-Short reasons for the choices an interviewer is likely to push on. Every number comes from the 2012-2014 data.
+Short reasons for the choices an interviewer is likely to push on. Numbers come from the 2012-2014 data unless a line says 2015.
 
 ## Data and SQL (`sql/02_clean.sql`)
 
@@ -27,9 +27,25 @@ Short reasons for the choices an interviewer is likely to push on. Every number 
 
 - **An out-of-time test, not a simulation of real use.** 36% of training defaults had their last payment in 2015 or later, so no lender could have trained this model in January 2015.
 
+## Decision rule
+
+- **Loans are ranked by the chance of repayment.** The first version ranked by expected return, which is built from five bands and dips for very safe loans. That sent 2,493 of the safest 2014-C loans to manual review, and a better FICO score could worsen a decision. A review of the 2014 results caught it before any 2015 loan was read.
+- **85% approval is a judgement.** The profit-maximising cutoff approved 99.6%, because it treats money as free. Loans earn the least at the risky end in every 2014 block. With a 5% yearly funding cost, the best share was 99.6%, 95.2% and 86.3% in the three blocks.
+- **Profit per $100 lent leads the comparison.** At a fixed number of loans, total profit rewards picking large ones.
+- **The headline is fixed at 70% approval.** It was chosen before 2015, so the cutoff could not be tuned to flatter the model.
+- **Loans unlike the training data go to a person,** whatever the score: FICO under 660, `dti` over 40, or a blank `dti`, inquiries, card usage or income.
+- **`dti` and inquiries are required by the API.** No training loan lacked them, and blanking inquiries alone changed 41% of decisions.
+
+## The single 2015 run
+
+- Model, cutoffs and code were hashed in `models/frozen.json` and committed before the run. The script refuses a second run or a changed file.
+- **What held up:** ROC-AUC 0.658 on 283,026 loans, the same as on 2014-C. At 70% approval XGBoost earned $7.11 per $100, against $6.94 for LendingClub's grade and $6.35 for random approval. It beat grade in all 12 months.
+- **What didn't:** the grade alone ranks defaults better (ROC-AUC 0.667). XGBoost's lead over logistic regression is small ($0.06 per $100), and its lead in total dollars is not clear. At the app's own cutoff, its lead over grade per $100 is not clear either.
+- **Expected return ran far too high:** 10.4% predicted, 6.4% actual. Use it to compare loans, not to forecast money.
+- **PSI missed it.** No input moved past 0.1 in any quarter while returns kept falling. PSI watches inputs, so outcomes need their own check.
+
 ## Known weak points
 
 - Repaid loans earned 17.3% of funded dollars in training but 14.8% in 2014-C, so expected profit will run high on later loans.
-- Very few loans may have a negative expected return, so the profit-maximising cutoff may approve almost everyone. That is why the headline comparison is fixed at a 70% approval rate.
 - About 0.4% of 2014 loans may belong to a borrower who is also in training. `member_id` is blank, so this cannot be confirmed.
 - Research for this project showed one published 2015 figure, a default rate of about 14.9%. It was not used for any choice.
