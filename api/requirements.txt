@@ -1,0 +1,13 @@
+# Versions come from requirements.lock, used as a pip constraints file (see the Dockerfile).
+fastapi
+joblib
+numpy
+pandas
+psycopg-binary
+psycopg
+pydantic
+scikit-learn
+scipy
+uvicorn
+# The CPU build: the same library without over 200 MB of GPU libraries. Keep equal to xgboost in the lock.
+xgboost-cpu==3.4.1

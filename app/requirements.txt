@@ -1,0 +1,3 @@
+# Versions come from requirements.lock, used as a pip constraints file (see the Dockerfile).
+requests
+streamlit

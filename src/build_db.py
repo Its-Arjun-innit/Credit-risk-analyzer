@@ -17,7 +17,10 @@ from src.db import ROOT, connect, load_env
 WINDOWS_PSQL = r"C:\Program Files\PostgreSQL\17\bin\psql.exe"
 
 
-def build(csv_path):
+def build(csv_path, schema="public", **variables):
+    """Load one CSV and build the tables from it. `variables` are the psql variables listed in 02_clean.sql."""
+    if variables and schema == "public":
+        raise ValueError("only the default 2012-2014 build may write the normal tables: name another schema")
     load_env()
     with open(csv_path, encoding="utf-8", newline="") as f:
         header = next(csv.reader(f))
@@ -29,10 +32,17 @@ def build(csv_path):
             "-v", "ON_ERROR_STOP=1",
             "-v", f"columns={columns}",
             "-v", f"csv={Path(csv_path).resolve().as_posix()}",
+            *(arg for name, value in variables.items() for arg in ("-v", f"{name}={value}")),
+            *(["-c", f"CREATE SCHEMA IF NOT EXISTS {schema}"] if schema != "public" else []),
             "-f", ROOT / "sql/01_load_raw.sql",
             "-f", ROOT / "sql/02_clean.sql",
         ],
-        env={**os.environ, "PGCLIENTENCODING": "UTF8", "PGOPTIONS": "-c client_min_messages=warning"},
+        env={
+            **os.environ,
+            "PGCLIENTENCODING": "UTF8",
+            # The SQL names no schema, so search_path alone decides where its tables are read and written.
+            "PGOPTIONS": f"-c client_min_messages=warning -c search_path={schema}",
+        },
         check=True,
     )
 

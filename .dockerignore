@@ -1,0 +1,11 @@
+data/
+.env
+.venv/
+.git/
+mlflow.db*
+mlruns/
+models/candidate.joblib
+**/__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.log

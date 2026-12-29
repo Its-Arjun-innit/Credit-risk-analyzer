@@ -7,6 +7,28 @@
 --   loans_dropped    36-month loans with no final outcome, counted so that nothing vanishes quietly.
 --
 -- Casts are strict on purpose. A value that is not a number stops the build instead of becoming null.
+--
+-- The normal build covers 2012 to 2014. Only the final test (src/final_eval.py) passes other values for these
+-- psql variables, and it builds in a schema of its own, so 2015 uses this same code but never these tables:
+--   first_day, last_day     the issue dates to keep
+--   unresolved_as_default   if set, loans with no final outcome count as defaults instead of being dropped
+
+\if :{?first_day} \else \set first_day '2012-01-01' \endif
+\if :{?last_day}  \else \set last_day  '2014-12-31' \endif
+
+-- 2015 is the held-out test year. If the unsplit file is loaded by mistake, stop here.
+-- Both SQL files run in one transaction, so stopping leaves the previous tables untouched.
+SELECT EXISTS (SELECT 1 FROM raw_loans WHERE right(trim(issue_d), 4) > left(:'last_day', 4)) AS too_late \gset
+\if :too_late
+DO $$ BEGIN
+    RAISE EXCEPTION 'the CSV has loans issued in 2015 or later: run src.split_holdout first';
+END $$;
+\endif
+
+\if :{?unresolved_as_default}
+UPDATE raw_loans SET loan_status = 'Default'
+WHERE loan_status IS NULL OR loan_status NOT IN ('Fully Paid', 'Charged Off', 'Default');
+\endif
 
 DROP TABLE IF EXISTS loans_dropped, loans_benchmark, loans_payments, loans_clean;
 
@@ -32,24 +54,27 @@ CREATE TABLE loans_clean (
     credit_history_months  integer CHECK (credit_history_months BETWEEN 0 AND 1200),  -- catches misread years
     loan_to_income         double precision,
 
-    -- The date split, enforced by the database. No 2015 date fits any block, so none can get in.
+    -- The date split, enforced by the database. No 2015 date is before last_day in a normal build, so none can
+    -- get in. In the 2015 build it is the other way round: only 2015 fits.
+    CONSTRAINT issued_in_period CHECK (issue_d BETWEEN :'first_day' AND :'last_day'),
     CONSTRAINT block_matches_date CHECK (
            (block = 'train' AND issue_d BETWEEN '2012-01-01' AND '2013-12-31')
         OR (block = 'val_a' AND issue_d BETWEEN '2014-01-01' AND '2014-04-30')
         OR (block = 'val_b' AND issue_d BETWEEN '2014-05-01' AND '2014-08-31')
         OR (block = 'val_c' AND issue_d BETWEEN '2014-09-01' AND '2014-12-31')
+        OR (block = 'test'  AND issue_d BETWEEN '2015-01-01' AND '2015-12-31')
     )
 );
 
 WITH finished_loans AS (
-    -- Which loans count: real loans (numeric id), 36-month term, issued 2012 to 2014, outcome known.
+    -- Which loans count: real loans (numeric id), 36-month term, issued in the period, outcome known.
     SELECT
         *,
         to_date(issue_d, 'Mon-YYYY') AS issue_date               -- 'Dec-2014' becomes 2014-12-01
     FROM raw_loans
     WHERE id ~ '^[0-9]+$'                                        -- the file has summary lines mixed in
       AND trim(term) = '36 months'                               -- the raw value has a leading space
-      AND to_date(issue_d, 'Mon-YYYY') BETWEEN '2012-01-01' AND '2014-12-31'
+      AND to_date(issue_d, 'Mon-YYYY') BETWEEN :'first_day' AND :'last_day'
       AND loan_status IN ('Fully Paid', 'Charged Off', 'Default')
 ),
 
@@ -97,7 +122,8 @@ SELECT
         WHEN issue_date <= '2013-12-31' THEN 'train'
         WHEN issue_date <= '2014-04-30' THEN 'val_a'
         WHEN issue_date <= '2014-08-31' THEN 'val_b'
-        ELSE 'val_c'
+        WHEN issue_date <= '2014-12-31' THEN 'val_c'
+        ELSE 'test'
     END,
 
     default_flag,
@@ -190,7 +216,7 @@ WITH eligible AS (
     FROM raw_loans
     WHERE id ~ '^[0-9]+$'
       AND trim(term) = '36 months'
-      AND to_date(issue_d, 'Mon-YYYY') BETWEEN '2012-01-01' AND '2014-12-31'
+      AND to_date(issue_d, 'Mon-YYYY') BETWEEN :'first_day' AND :'last_day'
 )
 SELECT issue_month, loan_status, count(*) AS n
 FROM eligible

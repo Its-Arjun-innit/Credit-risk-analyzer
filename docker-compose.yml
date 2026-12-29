@@ -1,0 +1,36 @@
+# The demo needs no .env: docker compose up api app
+# The database is separate and optional: docker compose up db (needs PGPASSWORD in .env)
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: ${PGUSER:-credit}
+      POSTGRES_DB: ${PGDATABASE:-credit}
+      # Blank when .env is missing. Postgres then refuses to start, but api and app are not affected.
+      POSTGRES_PASSWORD: ${PGPASSWORD:-}
+    ports:
+      - "127.0.0.1:5434:5432"  # this computer only
+    volumes:
+      - db_data:/var/lib/postgresql/data
+
+  api:
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+    ports:
+      - "8000:8000"
+
+  app:
+    build:
+      context: .
+      dockerfile: app/Dockerfile
+    environment:
+      API_URL: http://api:8000
+    ports:
+      - "8501:8501"
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  db_data:

@@ -89,12 +89,12 @@ M = {"pipeline": fitted sklearn Pipeline, "calibrator": {"a": float, "b": float}
 - A band with under 200 defaults uses the all-train `g` and `l`.
 - Interpolate `g` and `l` linearly between `p_mid` values, constant beyond the ends.
 - `ER = (1-p)*g(p) - p*l(p)`. `expected_profit = ER * loan_amnt`.
-- Cutoff: the ER value that maximises total actual profit on `val_c` when approving `ER >= cutoff`. Loans with equal ER are approved or rejected together.
+- Cutoff: the ER value that approves the best 85% of `val_c` loans. Set by the owner's request to find the best ratio, before any 2015 outcome was read. The profit-maximising cutoff approved 99.6%, because it treats money as free. In all three 2014 blocks, profit per $100 drops after the 85% mark, and 86% was also the best share on `val_c` at a 5% yearly funding cost (`src/approval_rate.py`).
 - Review: the 10% of `val_c` loans nearest the cutoff by ER rank, stored as ER limits.
 
 ## Benchmark comparison
 
-- **Headline: K = 70% of N.** Second table: K = number XGBoost approves at its cutoff (this K favours XGBoost, and may be close to N).
+- **Headline: K = 70% of N.** Second table: K = number XGBoost approves at the app's cutoff, 85% of `val_c` (this K was chosen on XGBoost's own results, so it favours XGBoost).
 - `val_c` profit is in-sample for the cutoff. Label it so.
 - Weights sum to K. `xgb` and `lr`: top K by own ER, ties broken by a hash of the id. Grade: A to G, the marginal grade shares the remaining places equally. Random: K/N each.
 - Report profit, dollars funded, profit per $100 funded, and the difference from the reference with a 95% interval: `d_i = (w_ref_i - w_i) * profit_i`, `sum(d) +/- 1.96 * sqrt(N) * sd(d)`.
@@ -127,7 +127,7 @@ M = {"pipeline": fitted sklearn Pipeline, "calibrator": {"a": float, "b": float}
 ## API
 
 - `POST /predict` takes `loan_amnt, annual_inc, dti, fico, emp_length_yrs, home_ownership, purpose, inq_last_6mths, revol_util, credit_history_months`. The server computes `loan_to_income` and maps `fico` to `fico_mid`.
-- `dti`, `emp_length_yrs`, `revol_util`, `inq_last_6mths` may be null or omitted.
+- Only `emp_length_yrs` and `revol_util` may be null or omitted. No training loan lacked `dti` or `inq_last_6mths`, so the model cannot judge a blank there: blanking inquiries alone changed 41% of decisions in a sample of `val_c`.
 - Response: `default_probability, decision, expected_profit, top_reasons, model_version`. `top_reasons` is up to 3 of `{"feature", "value", "effect"}`, risk-raising drivers only, largest first.
 - `GET /health`: `{"status": "ok", "model_version": ...}`.
 - Services: `db` (host port 5434 in Compose, as 5433 is the development database), `api` 8000, `app` 8501 with `API_URL=http://api:8000`.

@@ -37,8 +37,14 @@ def load_block(name):
     """Features plus id, issue_d, default_flag, funded_amnt, actual_profit, grade for one block."""
     if name == "test":
         raise ValueError("The 2015 test block is for the single final run, not for load_block")
+    return read_block(name, "public")
+
+
+def read_block(name, schema):
+    """load_block without the guard on 2015. Only src/final_eval.py calls this with "test"."""
     start, end = BLOCKS[name]
     with connect() as conn:
+        conn.execute(f"SET search_path TO {schema}")
         cur = conn.execute(QUERY, (name, start, end))
         df = pd.DataFrame(cur.fetchall(), columns=[c.name for c in cur.description])
     if df.empty:

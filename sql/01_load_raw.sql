@@ -12,12 +12,3 @@ CREATE TABLE raw_loans (:columns);
 -- HEADER MATCH stops the load if the file's columns differ from the table's in name or order.
 \set load_csv '\\copy raw_loans FROM ' :'csv' ' WITH (FORMAT csv, HEADER MATCH)'
 :load_csv
-
--- 2015 is the held-out test year. If the unsplit file is loaded by mistake, stop here.
--- Both SQL files run in one transaction, so stopping leaves the previous tables untouched.
-DO $$
-BEGIN
-    IF EXISTS (SELECT 1 FROM raw_loans WHERE right(trim(issue_d), 4) >= '2015') THEN
-        RAISE EXCEPTION 'the CSV has loans issued in 2015 or later: run src.split_holdout first';
-    END IF;
-END $$;
