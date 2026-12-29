@@ -1,13 +1,13 @@
 # Spec
 
-The contract every file follows. Only the supervisor edits it. If something here looks wrong, stop and report it.
+The rules every file follows. Several AI agents wrote parts of this project at the same time, so names, formulas and limits were fixed here first.
 
 ## Environment
 
 - Run Python as `.venv\Scripts\python.exe` from the repo root. Modules run as `python -m src.train`.
-- Connection settings are in `.env` (`PGHOST`, `PGPORT`=5433, `PGUSER`, `PGDATABASE`, `PGPASSWORD`). `src/db.py` loads them. Never print the password.
+- Connection settings are in `.env` (`PGHOST`, `PGPORT`=5433, `PGUSER`, `PGDATABASE`, `PGPASSWORD`). `src/db.py` loads them. The scripts never print the password. 5433 was the original machine's database. The Docker one uses 5434.
 - `psql` is at `C:\Program Files\PostgreSQL\17\bin\psql.exe`.
-- Never touch the PostgreSQL service on port 5432. Never open `data/holdout/`.
+- `data/holdout/` stays closed except for the final run.
 
 ## Population and target
 
@@ -95,8 +95,8 @@ M = {"pipeline": fitted sklearn Pipeline, "calibrator": {"a": float, "b": float}
 
 ### Changes made after seeing 2014 results, before any 2015 loan was read
 
-1. **85% approval instead of the profit-maximising cutoff.** That cutoff approved 99.6%, because it treats money as free. The owner asked for the best ratio. 85% is a judgement: profit per $100 falls towards the riskiest loans in every 2014 block and is lowest in the last 5%. With a 5% yearly funding cost the best share was 99.6%, 95.2% and 86.3% in the three blocks (`src/approval_rate.py`).
-2. **Ranking by `1 - p` instead of ER.** ER is built from five bands and dips near p = 0.058. That sent 2,493 safe `val_c` loans to review, and made a better FICO score able to worsen a decision. At 70%, ranking by p earned $1.80M, $2.17M and $2.48M more in the three blocks. Part of that is larger loans: per $100 it gained only on `val_c` (8.11 to 8.29) and barely moved on the others.
+1. **85% approval instead of the profit-maximising cutoff.** That cutoff approved 99.6%, because it treats money as free. Several shares were compared instead. 85% is a judgement: profit per $100 falls towards the riskiest loans in every 2014 block and is lowest in the last 5%. With a 5% yearly funding cost the best share was 99.6%, 95.2% and 86.3% in the three blocks (`src/approval_rate.py`).
+2. **Ranking by `1 - p` instead of ER.** ER is built from five bands and dips near p = 0.058. That sent 2,493 safe `val_c` loans to review, and let a better FICO score turn an approval into a review. At 70%, ranking by p earned $1.80M, $2.17M and $2.48M more in the three blocks. Part of that is larger loans: per $100 it gained only on `val_c` (8.11 to 8.29) and barely moved on the others.
 3. **Profit per $100 leads the comparison.** At a fixed number of loans, total profit rewards picking large ones. Choosing the largest 70% of `val_c` earns more in total ($47.8M) than any rule here.
 
 The 2014 figures therefore flatter the final rule. Only 2015 tests it. One published 2015 figure, a default rate near 14.9%, was seen during research and not used.

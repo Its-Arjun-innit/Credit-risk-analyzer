@@ -72,6 +72,16 @@ def test_unknown_fields_are_sent_as_null(page):
     Application(**sent)
 
 
+def test_an_emptied_required_box_is_not_guessed(page):
+    """It used to become the lowest value: a FICO score of 300, or a loan of $1,000."""
+    at = page((200, ANSWER))
+    at.number_input(key="fico").set_value(None)
+    at.number_input(key="credit_history_years").set_value(None)
+    click(at, "Check this application")
+    assert page.sent == []
+    assert at.error[0].value == "Please fill in: FICO credit score, Years of credit history."
+
+
 @pytest.mark.parametrize("name", ["Strong credit", "Tight budget", "Small business loan", "Missing details"])
 def test_examples_are_valid_and_checked_in_one_click(page, name):
     at = page((200, ANSWER))

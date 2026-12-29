@@ -140,18 +140,20 @@ def form():
     with st.form("application", enter_to_submit=False):
         left, right = st.columns(2)
         # Required fields first. The limits are the API's, so most mistakes are caught before sending.
-        left.number_input("Loan amount ($)", 1000, 35000, step=500, key="loan_amnt")
-        right.number_input("Yearly income before tax ($)", 1000, 10_000_000, step=1000, key="annual_inc")
+        # value=None lets a person empty a box. Without it, an emptied box silently becomes the lowest value.
+        left.number_input("Loan amount ($)", 1000, 35000, None, step=500, key="loan_amnt")
+        right.number_input("Yearly income before tax ($)", 1000, 10_000_000, None, step=1000, key="annual_inc")
         left.selectbox(LABELS["purpose"], list(PURPOSES), format_func=PURPOSES.get, key="purpose")
         right.selectbox(LABELS["home_ownership"], list(HOMES), format_func=HOMES.get, key="home_ownership")
-        left.number_input("FICO credit score (300 to 850)", 300, 850, step=1, key="fico")
-        right.number_input("Years of credit history", 0.0, 100.0, step=0.5, format="%.1f", key="credit_history_years",
+        left.number_input("FICO credit score (300 to 850)", 300, 850, None, step=1, key="fico")
+        right.number_input("Years of credit history", 0.0, 100.0, None, step=0.5, format="%.1f",
+                           key="credit_history_years",
                            help="Years since the applicant's first credit account was opened.")  # fmt: skip
 
-        left.number_input(LABELS["dti"], 0.0, 100.0, step=1.0, format="%.1f", key="dti",
+        left.number_input(LABELS["dti"], 0.0, 100.0, None, step=1.0, format="%.1f", key="dti",
                           help="Debt payments each month, without a mortgage or this loan, "
                                "as a share of monthly income.")  # fmt: skip
-        right.number_input(LABELS["inq_last_6mths"], 0, 50, step=1, key="inq_last_6mths",
+        right.number_input(LABELS["inq_last_6mths"], 0, 50, None, step=1, key="inq_last_6mths",
                            help="How many times a lender checked this person's credit file.")  # fmt: skip
 
         st.markdown("If you don't know one of these, leave it empty or choose Unknown.")
@@ -159,14 +161,14 @@ def form():
         left.selectbox(
             LABELS["emp_length_yrs"], list(JOB_YEARS), format_func=JOB_YEARS.get, key="emp_length_yrs"
         )
-        # value=None is what lets a person empty the box.
         right.number_input(LABELS["revol_util"], 0.0, 1000.0, step=1.0, format="%.1f", key="revol_util",
                            value=None, placeholder="Unknown",
                            help="Balances on cards and credit lines as a share of their limits. "
                                 "It can be above 100.")  # fmt: skip
         pressed = st.form_submit_button("Check this application", type="primary")
     payload = {name: st.session_state[name] for name in DEFAULTS}
-    payload["credit_history_months"] = round(payload.pop("credit_history_years") * 12)
+    years = payload.pop("credit_history_years")
+    payload["credit_history_months"] = None if years is None else round(years * 12)
     return payload, pressed
 
 
@@ -231,6 +233,10 @@ def main():
         box = st.empty()  # one slot, so an old result never shows beside a new one
     if not (pressed or clicked):
         box.markdown("The decision will appear here.")
+        return
+    empty = [LABELS[f] for f, v in payload.items() if v is None and f not in ("emp_length_yrs", "revol_util")]
+    if empty:
+        box.error("Please fill in: " + ", ".join(empty) + ".")
         return
     try:
         with box, st.spinner("Checking the application"):

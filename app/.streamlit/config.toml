@@ -6,6 +6,7 @@ showErrorDetails = "none"
 toolbarMode = "minimal"
 
 [server]
+address = "localhost"  # this computer only; the Docker image overrides it
 headless = true
 
 [theme]

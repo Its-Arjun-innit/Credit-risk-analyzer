@@ -6,7 +6,9 @@ It is a learning project. **Do not use it for real lending.**
 
 ## Results on 2015 loans
 
-Each rule approves the 70% of loans it likes best. That share was fixed before any 2015 loan was read. *Grade* is LendingClub's own A to G rating.
+**In short:** at the same approval rate, the model earned clearly more than random picking, a little more than LendingClub's own grades, and barely more than a much simpler model.
+
+Each rule approves the 70% of loans it likes best. That share was fixed before any 2015 loan was read. *Grade* is LendingClub's own A to G rating. *XGBoost* combines many small decision trees, and *logistic regression* is the simpler, standard method. The last four columns measure how well defaults were predicted and are explained below.
 
 | Rule | Profit per $100 lent | Total profit | ROC-AUC | PR-AUC | KS | Brier |
 |---|---|---|---|---|---|---|
@@ -25,17 +27,18 @@ How far ahead XGBoost finished, with 95% intervals:
 
 - Profit is simulated and covers the whole three years. It is not a yearly return.
 - The intervals treat loans as independent. If whole months go badly together, the true intervals are wider.
-- ROC-AUC, PR-AUC and KS measure how well a rule puts bad loans below good ones. Higher is better. Brier measures the error of the probabilities, and lower is better. Grade is a ranking without probabilities, so it has no Brier score.
+- ROC-AUC, PR-AUC and KS measure how well a rule puts bad loans below good ones. Higher is better. Brier measures the error of the probabilities, and lower is better. Grade has no probabilities, so it has no Brier score, and KS was not worked out for it.
 - 147 loans from 2015 had no final outcome and were left out. Counting them all as defaults leaves XGBoost at $7.11 per $100 and its ROC-AUC at 0.6577.
 
-Every figure comes from [`results/final_2015.json`](results/final_2015.json), the record of the single 2015 run.
+Every figure in this section comes from [`results/final_2015.json`](results/final_2015.json), the record of the single 2015 run.
 
 ## What didn't work
 
-- **LendingClub's grade ranks defaults better.** Its ROC-AUC is 0.6675, against 0.6577 for XGBoost. XGBoost is ahead on PR-AUC and on profit.
+- **LendingClub's grade ranks defaults better.** Its ROC-AUC is 0.6675, against 0.6577 for XGBoost. XGBoost still earns more because it finds the safer loans inside each grade, where borrowers pay similar interest. Among grade C loans in 2015, its picks earned $7.37 per $100 and the ones it passed over earned $4.70. The same held in all seven grades ([`results/grade_picks_2015.csv`](results/grade_picks_2015.csv), worked out after the test).
+- **LendingClub's 35 sub-grades are a tougher rival than its 7 grades.** The final test used the grades. Checked afterwards, sub-grades beat XGBoost at ranking defaults on both measures (ROC-AUC 0.679, PR-AUC 0.251). XGBoost's profit lead shrinks to $0.13 per $100 (0.05 to 0.21). See [`results/subgrade.csv`](results/subgrade.csv).
 - **XGBoost barely beats logistic regression.** The lead is 6 cents per $100. The lead in total dollars could be zero or negative, and logistic regression earned more in 5 of the 12 months.
 - **At the app's own cutoff, the lead over grade per $100 is not clear.** That cutoff lets 86.1% of 2015 loans through. The lead there is $0.03, with an interval from -0.03 to 0.09. The lead in total is $3.4M (1.5 to 5.2).
-- **Manual review could cancel the gain.** If every loan sent to review at that cutoff earned nothing, XGBoost would make $5.2M less than grade in total.
+- **Manual review could cancel the gain.** If every loan sent to review at that cutoff earned nothing, XGBoost would make $5.2M less than grade in total, and $6.7M less than logistic regression.
 - **Expected profit runs far too high.** The model predicted a 10.4% return on all 2015 loans. They returned 6.4%. Use it to compare loans, not to forecast money.
 - **The drift check gave no warning.** The population stability index (PSI) compares new loans with the training loans. No input reached 0.1, the level that means "watch". Meanwhile, returns fell from 10.3% in early 2014 to 5.8% in late 2015. PSI only sees inputs, so outcomes need their own check.
 
