@@ -1,0 +1,2 @@
+# The root .gitignore skips every folder called data/. These small summary files are meant to be committed.
+!data/

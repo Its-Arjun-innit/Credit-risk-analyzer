@@ -1,0 +1,139 @@
+// Every measure on the page. Paste the whole file into DAX query view, press Run, check the numbers against
+// the comments at the bottom, then press "Update model with changes". README.md walks through it.
+// Rates are always sum divided by sum, so they stay right when rows are added together.
+
+DEFINE
+
+    /// Share of loans that were not repaid. Counts loans, not dollars.
+    MEASURE loans_by_month[Default rate] =
+        DIVIDE ( SUM ( loans_by_month[defaults] ), SUM ( loans_by_month[loans] ) )
+
+    /// Loans the rule was applied to. Training loans have no decision and are left out.
+    MEASURE loans_by_month[Loans with a decision] =
+        SUM ( loans_by_month[approve] ) + SUM ( loans_by_month[review] ) + SUM ( loans_by_month[reject] )
+
+    /// Share of loans the rule would approve.
+    MEASURE loans_by_month[Approve share] =
+        DIVIDE ( SUM ( loans_by_month[approve] ), [Loans with a decision] )
+
+    /// Share of loans the rule would send to a person.
+    MEASURE loans_by_month[Review share] =
+        DIVIDE ( SUM ( loans_by_month[review] ), [Loans with a decision] )
+
+    /// Share of loans the rule would reject.
+    MEASURE loans_by_month[Reject share] =
+        DIVIDE ( SUM ( loans_by_month[reject] ), [Loans with a decision] )
+
+    /// Profit the model expected per dollar lent, over the whole loan.
+    MEASURE returns_by_quarter[Predicted return] =
+        DIVIDE ( SUM ( returns_by_quarter[predicted_profit_usd] ), SUM ( returns_by_quarter[funded_usd] ) )
+
+    /// Profit the loans really made per dollar lent, over the whole loan.
+    MEASURE returns_by_quarter[Actual return] =
+        DIVIDE ( SUM ( returns_by_quarter[actual_profit_usd] ), SUM ( returns_by_quarter[funded_usd] ) )
+
+    /// The same, for all 2015 loans.
+    MEASURE returns_by_quarter[Predicted return 2015] =
+        CALCULATE ( [Predicted return], returns_by_quarter[period] = "2015 final test" )
+
+    /// The same, for all 2015 loans.
+    MEASURE returns_by_quarter[Actual return 2015] =
+        CALCULATE ( [Actual return], returns_by_quarter[period] = "2015 final test" )
+
+    /// Profit per $100 lent. Blank unless one rule and one approval level are picked: the rules fund the same
+    /// loans, so adding them up would count loans more than once.
+    MEASURE profit_by_rule[Profit per $100] =
+        IF (
+            HASONEVALUE ( profit_by_rule[rule] ) && HASONEVALUE ( profit_by_rule[comparison] ),
+            100 * DIVIDE ( SUM ( profit_by_rule[actual_profit_usd] ), SUM ( profit_by_rule[funded_usd] ) )
+        )
+
+    /// XGBoost's profit per $100 minus this rule's. Above zero means XGBoost earned more.
+    MEASURE profit_by_rule[XGBoost lead per $100] =
+        VAR this_rule = [Profit per $100]
+        RETURN
+            IF (
+                NOT ISBLANK ( this_rule ) && SELECTEDVALUE ( profit_by_rule[rule] ) <> "XGBoost",
+                CALCULATE ( [Profit per $100], profit_by_rule[rule] = "XGBoost" ) - this_rule
+            )
+
+    /// Low end of the 95% interval of that lead. Copied from the final run, it cannot be worked out from sums.
+    MEASURE profit_by_rule[Lead low] =
+        IF (
+            HASONEVALUE ( profit_by_rule[rule] ) && HASONEVALUE ( profit_by_rule[comparison] ),
+            SUM ( profit_by_rule[lead_per_100_low] )
+        )
+
+    /// High end of the 95% interval of that lead.
+    MEASURE profit_by_rule[Lead high] =
+        IF (
+            HASONEVALUE ( profit_by_rule[rule] ) && HASONEVALUE ( profit_by_rule[comparison] ),
+            SUM ( profit_by_rule[lead_per_100_high] )
+        )
+
+    /// The interval as text, for the table.
+    MEASURE profit_by_rule[Lead 95% range] =
+        IF (
+            NOT ISBLANK ( [Lead low] ),
+            FORMAT ( [Lead low], "$0.00;-$0.00" ) & " to " & FORMAT ( [Lead high], "$0.00;-$0.00" )
+        )
+
+    /// Headline: XGBoost, best 70% of 2015 loans.
+    MEASURE profit_by_rule[XGBoost profit per $100] =
+        CALCULATE (
+            [Profit per $100],
+            profit_by_rule[comparison] = "70% approved",
+            profit_by_rule[rule] = "XGBoost"
+        )
+
+    /// Headline lead over LendingClub's own grade.
+    MEASURE profit_by_rule[Lead over grade] =
+        CALCULATE (
+            [XGBoost lead per $100],
+            profit_by_rule[comparison] = "70% approved",
+            profit_by_rule[rule] = "LendingClub grade"
+        )
+
+    /// Headline lead over the simpler model.
+    MEASURE profit_by_rule[Lead over logistic regression] =
+        CALCULATE (
+            [XGBoost lead per $100],
+            profit_by_rule[comparison] = "70% approved",
+            profit_by_rule[rule] = "Logistic regression"
+        )
+
+    /// Default rate of one group. Blank when purpose, income and FICO groups are mixed, because every loan is
+    /// in all three.
+    MEASURE segments_2015[Segment default rate] =
+        IF (
+            HASONEVALUE ( segments_2015[group_by] ),
+            DIVIDE ( SUM ( segments_2015[defaults] ), SUM ( segments_2015[loans] ) )
+        )
+
+    /// Profit per $100 lent to one group.
+    MEASURE segments_2015[Segment profit per $100] =
+        IF (
+            HASONEVALUE ( segments_2015[group_by] ),
+            100 * DIVIDE ( SUM ( segments_2015[actual_profit_usd] ), SUM ( segments_2015[funded_usd] ) )
+        )
+
+// Result 1. Expected: 7.107, 0.170, 0.059, 0.1044, 0.0635
+EVALUATE
+ROW (
+    "XGBoost profit per $100", [XGBoost profit per $100],
+    "Lead over grade", [Lead over grade],
+    "Lead over logistic regression", [Lead over logistic regression],
+    "Predicted return 2015", [Predicted return 2015],
+    "Actual return 2015", [Actual return 2015]
+)
+
+// Result 2. Expected for 2015: default rate 0.1489, approve 0.8122, review 0.0965, reject 0.0913
+EVALUATE
+SUMMARIZECOLUMNS (
+    loans_by_month[period],
+    "Default rate", [Default rate],
+    "Approve share", [Approve share],
+    "Review share", [Review share],
+    "Reject share", [Reject share]
+)
+ORDER BY loans_by_month[period]
